@@ -26,6 +26,7 @@ ask that you make note of the following guidelines.
 * **Test your code.** We're not interested in broken code, for the obvious reasons.
 * **Write unit tests.** While this is strictly optional, we recommend it for
   complicated algorithms.
+  [TESTING.md](TESTING.md) explains how to run and add tests; new commands need one.
 
 
 Additional Notes

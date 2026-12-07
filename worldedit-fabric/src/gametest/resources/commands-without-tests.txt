@@ -1,0 +1,177 @@
+# Commands that predate CommandCoverageGameTest and have no test yet. This list should only shrink,
+# apart from commands that never change blocks.
+/.s
+//
+//apply clipboard
+//apply item
+//calculate
+//center
+//chunk
+//cone
+//contract
+//copy
+//count
+//curve
+//cut
+//cyl
+//deform
+//distr
+//drain
+//drawsel
+//expand
+//expand vert
+//faces
+//fast
+//feature
+//fill
+//fillr
+//flip
+//flora
+//forest
+//generate
+//generatebiome
+//hcyl
+//help
+//hollow
+//hpos1
+//hpos2
+//hpyramid
+//hsphere
+//inset
+//limit
+//line
+//move
+//naturalize
+//outset
+//overlay
+//perf
+//pos
+//pos1
+//pos2
+//pyramid
+//regen
+//registry
+//reorder
+//replacebiome
+//revolve
+//rotate
+//sel
+//setbiome
+//shift
+//size
+//smooth
+//snowsmooth
+//sphere
+//stack
+//structure
+//timeout
+//trim
+//update
+//walls
+//wand
+//watchdog
+//world
+/ascend
+/biomeinfo
+/biomelist
+/brush apply clipboard
+/brush apply forest
+/brush apply item
+/brush apply set
+/brush biome
+/brush butcher
+/brush clipboard
+/brush cylinder
+/brush deform
+/brush dilate
+/brush erode
+/brush extinguish
+/brush feature
+/brush forest
+/brush gravity
+/brush heightmap
+/brush lower
+/brush morph
+/brush none
+/brush paint forest
+/brush paint item
+/brush paint set
+/brush raise
+/brush set
+/brush smooth
+/brush snow
+/brush snowsmooth
+/brush sphere
+/brush splatter
+/butcher
+/ceil
+/chunkinfo
+/clearclipboard
+/clearhistory
+/cs
+/delchunks
+/descend
+/extinguish
+/fixlava
+/fixwater
+/forestgen
+/gmask
+/green
+/jumpto
+/listchunks
+/mask
+/material
+/placement
+/pumpkins
+/range
+/redo
+/remove
+/removeabove
+/removebelow
+/removenear
+/replacenear
+/restore
+/schematic delete
+/schematic formats
+/schematic list
+/schematic load
+/schematic save
+/schematic share
+/searchitem
+/size
+/snapshot after
+/snapshot before
+/snapshot list
+/snapshot sel
+/snapshot use
+/snow
+/superpickaxe area
+/superpickaxe recursive
+/superpickaxe single
+/thaw
+/thru
+/toggleeditwand
+/toggleplace
+/tool cycler
+/tool deltree
+/tool farwand
+/tool floodfill
+/tool info
+/tool lrbuild
+/tool navwand
+/tool none
+/tool repl
+/tool selwand
+/tool stacker
+/tool tree
+/tracemask
+/undo
+/unstuck
+/up
+/worldedit cui
+/worldedit help
+/worldedit reload
+/worldedit report
+/worldedit trace
+/worldedit tz
+/worldedit version
