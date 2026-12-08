@@ -31,15 +31,21 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.event.platform.CommandEvent;
 import com.sk89q.worldedit.event.platform.CommandSuggestionEvent;
+import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.internal.command.FullStringSuggestion;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
+import org.enginehub.piston.inject.InjectedValueStore;
+import org.enginehub.piston.inject.Key;
+import org.enginehub.piston.inject.MapBackedValueStore;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -85,10 +91,18 @@ public final class CoreMcCommandWrapper {
                     ))
                     .executes(commandRunner));
             if (command.getCondition() != org.enginehub.piston.Command.Condition.TRUE) {
-                base.requires(platform.commandRequirement(command));
+                base.requires(requirementsFor(command));
             }
             dispatcher.register(base);
         }
+    }
+
+    private Predicate<CommandSourceStack> requirementsFor(org.enginehub.piston.Command mapping) {
+        return platform.createCommandRequirement(actor -> {
+            InjectedValueStore values = MapBackedValueStore.create();
+            values.injectValue(Key.of(Actor.class), _ -> Optional.of(actor));
+            return mapping.getCondition().satisfied(values);
+        });
     }
 
     private CompletableFuture<Suggestions> suggest(CommandContext<? extends SuggestionContext> context,

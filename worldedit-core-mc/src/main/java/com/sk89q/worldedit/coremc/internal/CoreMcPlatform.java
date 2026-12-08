@@ -49,11 +49,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ServerLevelData;
-import org.enginehub.piston.Command;
 import org.enginehub.piston.CommandManager;
-import org.enginehub.piston.inject.Key;
-import org.enginehub.piston.inject.MapBackedValueStore;
-import org.enginehub.piston.util.ValueProvider;
 import org.enginehub.worldeditcui.protocol.CUIPacket;
 
 import java.util.ArrayList;
@@ -116,20 +112,10 @@ public abstract class CoreMcPlatform extends AbstractPlatform implements MultiUs
     public abstract CoreMcAdapter getAdapter();
 
     /**
-     * Create the command-tree predicate for a WorldEdit command.
+     * Adapt a WorldEdit actor predicate for the platform's command tree.
      */
-    public Predicate<CommandSourceStack> commandRequirement(Command command) {
-        return source -> commandAllowed(command, source);
-    }
-
-    protected boolean commandAllowed(Command command, CommandSourceStack source) {
-        return commandAllowed(command, getAdapter().adaptCommandSource(source));
-    }
-
-    protected boolean commandAllowed(Command command, Actor actor) {
-        MapBackedValueStore values = MapBackedValueStore.create();
-        values.injectValue(Key.of(Actor.class), ValueProvider.constant(actor));
-        return command.getCondition().satisfied(values);
+    public Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
+        return source -> requirement.test(getAdapter().adaptCommandSource(source));
     }
 
     /**
