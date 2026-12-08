@@ -25,9 +25,14 @@ import com.sk89q.worldedit.util.lifecycle.Lifecycled;
 import com.sk89q.worldedit.util.lifecycle.SimpleLifecycled;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.enginehub.worldeditcui.protocol.CUIPacket;
+
+import java.util.function.Predicate;
 
 class FabricPlatform extends CoreMcPlatform {
 
@@ -45,6 +50,17 @@ class FabricPlatform extends CoreMcPlatform {
     @Override
     public FabricAdapter getAdapter() {
         return FabricAdapter.get();
+    }
+
+    @Override
+    public Predicate<CommandSourceStack> commandRequirement(org.enginehub.piston.Command command) {
+        return PermissionPredicates.custom(context -> {
+            if (context.get(PermissionContext.ENTITY) instanceof ServerPlayer player) {
+                return commandAllowed(command, getAdapter().fromNativePlayer(player));
+            }
+            CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+            return source != null && commandAllowed(command, source);
+        }, false);
     }
 
     @Override

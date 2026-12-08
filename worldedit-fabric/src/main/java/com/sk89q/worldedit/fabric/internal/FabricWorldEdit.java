@@ -120,7 +120,7 @@ public class FabricWorldEdit extends CoreMcMod implements ModInitializer {
                     .map(ModContainer::getMetadata)
                     .map(ModMetadata::getVersion);
 
-            if (version.isPresent() && !VersionPredicate.parse(">=0.7.0").test(version.get())) {
+            if (version.isPresent() && !VersionPredicate.parse(">=0.7.2").test(version.get())) {
                 throw new RuntimeException("Fabric permissions version " + version.get() + " is not supported. Please update Fabric Permissions API");
             }
 

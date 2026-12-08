@@ -22,7 +22,6 @@ package com.sk89q.worldedit.coremc.internal;
 import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.StringRange;
@@ -32,17 +31,15 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.event.platform.CommandEvent;
 import com.sk89q.worldedit.event.platform.CommandSuggestionEvent;
-import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.internal.command.FullStringSuggestion;
 import net.minecraft.commands.CommandSourceStack;
-import org.enginehub.piston.inject.InjectedValueStore;
-import org.enginehub.piston.inject.Key;
-import org.enginehub.piston.inject.MapBackedValueStore;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Predicate;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -82,29 +79,25 @@ public final class CoreMcCommandWrapper {
 
         for (String alias : aliases.build()) {
             LiteralArgumentBuilder<CommandSourceStack> base = literal(alias).executes(commandRunner)
-                .then(argument("args", StringArgumentType.greedyString())
-                    .suggests(this::suggest)
+                .then(argument("args", StringArgument.greedyString())
+                    .suggests(SuggestionProviders.serverOnly((_, context, builder) ->
+                        suggest(context, builder)
+                    ))
                     .executes(commandRunner));
             if (command.getCondition() != org.enginehub.piston.Command.Condition.TRUE) {
-                base.requires(requirementsFor(command));
+                base.requires(platform.commandRequirement(command));
             }
             dispatcher.register(base);
         }
     }
 
-    private Predicate<CommandSourceStack> requirementsFor(org.enginehub.piston.Command mapping) {
-        return ctx -> {
-            InjectedValueStore store = MapBackedValueStore.create();
-            final Actor actor = platform.getAdapter().adaptCommandSource(ctx);
-            store.injectValue(Key.of(Actor.class), _ -> Optional.of(actor));
-            return mapping.getCondition().satisfied(store);
-        };
-    }
-
-    private CompletableFuture<Suggestions> suggest(CommandContext<CommandSourceStack> context,
+    private CompletableFuture<Suggestions> suggest(CommandContext<? extends SuggestionContext> context,
                                                    SuggestionsBuilder builder) {
+        if (!(context.getSource().entity() instanceof ServerPlayer player)) {
+            return Suggestions.empty();
+        }
         CommandSuggestionEvent event = new CommandSuggestionEvent(
-            platform.getAdapter().adaptCommandSource(context.getSource()),
+            platform.getAdapter().fromNativePlayer(player),
             builder.getInput()
         );
         WorldEdit.getInstance().getEventBus().post(event);

@@ -37,6 +37,7 @@ import com.sk89q.worldedit.world.DataFixer;
 import com.sk89q.worldedit.world.World;
 import com.sk89q.worldedit.world.registry.Registries;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,7 +49,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ServerLevelData;
+import org.enginehub.piston.Command;
 import org.enginehub.piston.CommandManager;
+import org.enginehub.piston.inject.Key;
+import org.enginehub.piston.inject.MapBackedValueStore;
+import org.enginehub.piston.util.ValueProvider;
 import org.enginehub.worldeditcui.protocol.CUIPacket;
 
 import java.util.ArrayList;
@@ -58,6 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
 public abstract class CoreMcPlatform extends AbstractPlatform implements MultiUserPlatform {
@@ -108,6 +114,23 @@ public abstract class CoreMcPlatform extends AbstractPlatform implements MultiUs
      * {@return the platform-specific {@link CoreMcAdapter}}
      */
     public abstract CoreMcAdapter getAdapter();
+
+    /**
+     * Create the command-tree predicate for a WorldEdit command.
+     */
+    public Predicate<CommandSourceStack> commandRequirement(Command command) {
+        return source -> commandAllowed(command, source);
+    }
+
+    protected boolean commandAllowed(Command command, CommandSourceStack source) {
+        return commandAllowed(command, getAdapter().adaptCommandSource(source));
+    }
+
+    protected boolean commandAllowed(Command command, Actor actor) {
+        MapBackedValueStore values = MapBackedValueStore.create();
+        values.injectValue(Key.of(Actor.class), ValueProvider.constant(actor));
+        return command.getCondition().satisfied(values);
+    }
 
     /**
      * {@return the registry access of this platform's server}
