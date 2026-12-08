@@ -37,9 +37,13 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * Fails when a command has no test in {@link CommandGameTest}.
+ * Fails when a command has no test marked with {@link CommandGameTest.CommandTest}.
+ *
+ * <p>Only the tests in {@link CommandGameTest} also check redo, the global mask and the block limit. The world
+ * generation tests elsewhere check generating and undoing.</p>
  */
 public class CommandCoverageGameTest {
 
@@ -50,7 +54,8 @@ public class CommandCoverageGameTest {
             .getAllCommands()
             .forEach(command -> collectNames("/", command, registered));
 
-        Set<String> withTest = Arrays.stream(CommandGameTest.class.getDeclaredMethods())
+        Set<String> withTest = Stream.of(CommandGameTest.class, WorldGenCommandGameTest.class, FeatureGameTest.class)
+            .flatMap(testClass -> Arrays.stream(testClass.getDeclaredMethods()))
             .filter(method -> method.isAnnotationPresent(GameTest.class))
             .map(method -> method.getAnnotation(CommandGameTest.CommandTest.class))
             .filter(Objects::nonNull)

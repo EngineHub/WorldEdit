@@ -61,6 +61,19 @@ Then run it with `/test run worldedit-gametest:command_game_test_<method_name_in
 A command that changes no blocks goes in `commands-without-tests.txt` instead; test it separately if it changes
 something else, such as biomes or entities. Without either, `runGameTest` fails and names the command.
 
+## Updating Minecraft
+
+Once WorldEdit compiles against the new version, run the game tests. `WorldGenCommandGameTest` and
+`FeatureGameTest` generate every structure, feature and tree the game has, undo each one, and try `//regen`.
+
+- Something "was not generated" or "was not fully undone": WorldEdit's handling of that generator probably needs
+  updating. If the new thing merely needs surroundings the test does not have, add a habitat in `FeatureGameTest`,
+  or add it to the list of ids that do not generate.
+- Known bugs are listed at the top of those classes and reported by the optional tests, which do not fail the run.
+- They cover Fabric only, not NeoForge or Paper.
+
+Run in your own world with `/test`, these overwrite terrain thousands of blocks from where you stand.
+
 ## Add another kind of test
 
 - Core logic: a unit test in `worldedit-core/src/test`.

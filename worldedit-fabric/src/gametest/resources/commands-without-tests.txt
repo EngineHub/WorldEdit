@@ -22,7 +22,6 @@
 //expand vert
 //faces
 //fast
-//feature
 //fill
 //fillr
 //flip
@@ -49,7 +48,6 @@
 //pos1
 //pos2
 //pyramid
-//regen
 //registry
 //reorder
 //replacebiome
@@ -63,7 +61,6 @@
 //snowsmooth
 //sphere
 //stack
-//structure
 //timeout
 //trim
 //update
@@ -114,7 +111,6 @@
 /extinguish
 /fixlava
 /fixwater
-/forestgen
 /gmask
 /green
 /jumpto
