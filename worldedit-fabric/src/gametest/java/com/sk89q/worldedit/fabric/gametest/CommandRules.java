@@ -175,10 +175,10 @@ final class CommandRules {
     }
 
     /** A player that remembers the errors it was shown. */
-    static final class RecordingPlayer extends CoreMcPlayer {
+    private static final class RecordingPlayer extends CoreMcPlayer {
         private final List<String> errors = new ArrayList<>();
 
-        RecordingPlayer(GameTestHelper helper) {
+        private RecordingPlayer(GameTestHelper helper) {
             super(FabricWorldEdit.getPlatform(), mockPlayer(helper));
         }
 
@@ -197,7 +197,7 @@ final class CommandRules {
         }
 
         /** Types a command and returns the errors it printed. */
-        List<String> send(String command) {
+        private List<String> send(String command) {
             errors.clear();
             CommandEvent event = new CommandEvent(this, command);
             WorldEdit.getInstance().getEventBus().post(event);
@@ -208,7 +208,7 @@ final class CommandRules {
         }
 
         /** Types a command that is expected to work. */
-        void run(GameTestHelper helper, String command) {
+        private void run(GameTestHelper helper, String command) {
             List<String> shown = send(command);
             helper.assertTrue(shown.isEmpty(), command + " failed: " + shown);
         }

@@ -1,0 +1,10 @@
+settings:
+  allow-end: false
+spawn-limits:
+  monsters: 0
+  animals: 0
+  water-animals: 0
+  water-ambient: 0
+  water-underground-creature: 0
+  axolotls: 0
+  ambient: 0

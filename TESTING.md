@@ -63,16 +63,29 @@ something else, such as biomes or entities. Without either, `runGameTest` fails 
 
 ## Updating Minecraft
 
-Once WorldEdit compiles against the new version, run the game tests. `WorldGenCommandGameTest` and
-`FeatureGameTest` generate every structure, feature and tree the game has, undo each one, and try `//regen`.
+Once WorldEdit compiles against the new version, run the game tests, and the world generation checks on the other
+platforms:
+
+| Platform | Command |
+|---|---|
+| Fabric | `./gradlew :worldedit-fabric:runGameTest` (part of all the game tests) |
+| NeoForge | `./gradlew :worldedit-neoforge:runGameTest` |
+| Paper | `./gradlew :worldedit-bukkit:gametest:runPaperGameTest` |
+
+The checks are the same code on all three, in `worldgen-tests`. They generate every structure, feature and tree the
+game has, undo each one, and try `//regen`. Spigot is not covered (WorldEdit refuses `//regen` there since 26.1).
 
 - Something "was not generated" or "was not fully undone": WorldEdit's handling of that generator probably needs
-  updating. If the new thing merely needs surroundings the test does not have, add a habitat in `FeatureGameTest`,
-  or add it to the list of ids that do not generate.
-- Known bugs are listed at the top of those classes and reported by the optional tests, which do not fail the run.
-- They cover Fabric only, not NeoForge or Paper.
+  updating. If the new thing merely needs surroundings the check does not have, add one to `Habitat`, or add it to
+  the list of ids that do not generate.
+- Known bugs are listed at the top of the check classes and reported by the `...Strict` checks, which do not fail
+  the run.
+- If a platform cannot do a check, add it to `SKIPPED`, with the reason, in that platform's runner:
+  `WorldGenGameTest` (Fabric), `WorldGenGameTestMod` (NeoForge) or `WorldGenTestPlugin` (Paper).
+- A new check goes in `WorldGenChecks`, and needs a method in `WorldGenGameTest`.
 
-Run in your own world with `/test`, these overwrite terrain thousands of blocks from where you stand.
+On NeoForge and Paper each run starts a server of its own. Run on Fabric in your own world with `/test`, the checks
+overwrite terrain thousands of blocks from where you stand.
 
 ## Add another kind of test
 

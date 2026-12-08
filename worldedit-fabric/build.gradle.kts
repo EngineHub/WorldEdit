@@ -39,6 +39,11 @@ fabricApi {
     }
 }
 
+// World generation checks that every platform runs
+sourceSets.named("gametest") {
+    java.srcDir(rootProject.file("worldgen-tests/src/java"))
+}
+
 // Load the GameTests in the dev client, so they can be run and watched with /test
 loom.runs.named("client") {
     setSource(sourceSets["gametest"])

@@ -14,6 +14,7 @@ In-game Minecraft map editor. Platform-agnostic core + thin per-platform layers.
 - Build everything: `./gradlew build` (compile, unit tests, checkstyle, ErrorProne, license headers, API checks). Jars: `<module>/build/libs/*-dist.jar`.
 - Core unit tests: `./gradlew :worldedit-core:test`. One class: add `--tests 'com.sk89q.worldedit.SomeTest'`.
 - Server GameTests (real Minecraft, headless): `./gradlew :worldedit-fabric:runGameTest`.
+- World generation checks (`//regen`, structures, features, trees; same code in `worldgen-tests` on every platform) on the other platforms: `./gradlew :worldedit-neoforge:runGameTest`, `./gradlew :worldedit-bukkit:gametest:runPaperGameTest`.
 - Test workflows (running one test in-game with `/test`, adding a command test): see [TESTING.md](TESTING.md).
 - Client GameTests (real client, screenshots): `./gradlew :worldedit-fabric:runClientGameTest`. Opens a game window, so needs a display (on headless Linux: `xvfb-run`). Screenshots → `worldedit-fabric/build/run/clientGameTest/screenshots/`.
 - Fix license headers: `./gradlew applyHeader applyTestHeader applyGametestHeader`.
@@ -67,7 +68,7 @@ When asked "run the game with this change" (or similar): launch it for the user 
 
 - `worldedit-core` — editing, commands, events, registries, config, i18n. Most work here.
 - `worldedit-core-mc` — vanilla-MC code shared by Fabric + NeoForge.
-- `worldedit-fabric`, `worldedit-neoforge` — thin loader layers; `worldedit-mod` merges them. GameTests live in `worldedit-fabric/src/gametest`.
+- `worldedit-fabric`, `worldedit-neoforge` — thin loader layers; `worldedit-mod` merges them. GameTests live in `worldedit-fabric/src/gametest`; the world generation checks also run on NeoForge (`worldedit-neoforge/src/gametest`) and Paper (`worldedit-bukkit/gametest`), from shared sources in `worldgen-tests`.
 - `worldedit-bukkit` — Bukkit/Paper. NMS in `adapters/adapter-<mcver>`; new MC version = new dir + `settings.gradle.kts` entry.
 - `worldedit-sponge`, `worldedit-cli` — other platforms.
 - `worldedit-libs` — shaded API deps (Piston, kyori text → `util.formatting.text`).

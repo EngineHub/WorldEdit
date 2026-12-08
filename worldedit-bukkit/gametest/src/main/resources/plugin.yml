@@ -1,0 +1,5 @@
+name: WorldEditGameTest
+main: com.sk89q.worldedit.bukkit.gametest.WorldGenTestPlugin
+version: "1.0"
+api-version: "1.21.4"
+depend: [WorldEdit]

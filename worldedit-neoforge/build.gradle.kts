@@ -1,4 +1,5 @@
 import buildlogic.addEngineHubRepository
+import buildlogic.checkWorldGenResults
 import buildlogic.internalVersion
 import buildlogic.withCuiProtocolDependsOnCommonRule
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
@@ -64,6 +65,18 @@ dependencies {
     "coreResourcesScope"(project(":worldedit-core-mc"))
 }
 
+// World generation checks that every platform runs
+val gametest = sourceSets.create("gametest") {
+    java.srcDir(rootProject.file("worldgen-tests/src/java"))
+    // Only to compile against: the server loads the jar that is released, not these classes
+    compileClasspath += sourceSets["main"].output + sourceSets["main"].compileClasspath
+}
+dependencies {
+    "gametestImplementation"(libs.neoforge)
+}
+val worldGenRunDirectory = layout.buildDirectory.dir("run/gameTest")
+val worldGenResults = worldGenRunDirectory.map { it.dir("results") }
+
 runs {
     val runConfig = Action<Run> {
         workingDirectory(project.file("run").canonicalPath)
@@ -74,6 +87,11 @@ runs {
     }
     register("client").configure(runConfig)
     register("server").configure(runConfig)
+    register("gameTestServer").configure {
+        workingDirectory(worldGenRunDirectory.get().asFile.canonicalPath)
+        modSources.add("worldedit_gametest", gametest)
+        systemProperties.put("worldgentest.results", worldGenResults.get().asFile.absolutePath)
+    }
 }
 
 configure<BasePluginExtension> {
@@ -134,4 +152,46 @@ tasks.jarJar {
     from(project.zipTree(shadowJar.archiveFile).matching {
         exclude("META-INF/MANIFEST.MF")
     })
+}
+
+tasks.matching { it.name == "runGameTestServer" }.configureEach {
+    val results = worldGenResults.get().asFile
+    val world = worldGenRunDirectory.get().asFile.resolve("gametestworld")
+    val mods = worldGenRunDirectory.get().asFile.resolve("mods")
+    // The jar that is released for NeoForge, which is also the one for Fabric
+    dependsOn(":worldedit-mod:jar")
+    // Named exactly, so that a jar left over from another version cannot be tested by mistake
+    val releasedJar = rootProject.file("worldedit-mod/build/distributions/worldedit-mod-${project.version}-dist.jar")
+
+    // NeoGradle also puts the development classes of WorldEdit and its libraries on the run. They would replace the released jar (and
+    // do not load, as they end up in different class loaders), so take them off again.
+    val developmentClasses = listOf("worldedit-neoforge/build/classes/java/main", "worldedit-neoforge/build/resources/main",
+        "worldedit-core-mc/build", "worldedit-core/build", "worldedit-libs")
+        .map { rootProject.file(it).toPath() }
+    // The released jar has the CUI protocol inside it as well
+    fun isDevelopmentClasses(file: File) =
+        developmentClasses.any { file.toPath().startsWith(it) } || file.name.startsWith("worldeditcui-protocol-")
+    doFirst {
+        this as JavaExec
+        classpath = classpath.filter { !isDevelopmentClasses(it) }
+        environment("MOD_CLASSES", environment["MOD_CLASSES"].toString().split(File.pathSeparator)
+            .filter { !isDevelopmentClasses(File(it.substringAfter("%%"))) }
+            .joinToString(File.pathSeparator))
+
+        mods.deleteRecursively()
+        mods.mkdirs()
+        releasedJar.copyTo(mods.resolve(releasedJar.name))
+        // Nothing left over from an earlier run may count
+        results.deleteRecursively()
+        world.deleteRecursively()
+    }
+    doLast {
+        checkWorldGenResults(results)
+    }
+}
+
+tasks.register("runGameTest") {
+    group = "verification"
+    description = "Runs the world generation checks on a NeoForge server"
+    dependsOn("runGameTestServer")
 }

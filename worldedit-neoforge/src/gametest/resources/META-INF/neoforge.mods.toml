@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[3,)"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "worldedit_gametest"
+version = "1.0.0"
+displayName = "WorldEdit GameTests"
+
+[[dependencies.worldedit_gametest]]
+modId = "worldedit"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

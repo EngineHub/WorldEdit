@@ -54,7 +54,7 @@ public class CommandCoverageGameTest {
             .getAllCommands()
             .forEach(command -> collectNames("/", command, registered));
 
-        Set<String> withTest = Stream.of(CommandGameTest.class, WorldGenCommandGameTest.class, FeatureGameTest.class)
+        Set<String> withTest = Stream.of(CommandGameTest.class, WorldGenGameTest.class)
             .flatMap(testClass -> Arrays.stream(testClass.getDeclaredMethods()))
             .filter(method -> method.isAnnotationPresent(GameTest.class))
             .map(method -> method.getAnnotation(CommandGameTest.CommandTest.class))

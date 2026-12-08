@@ -17,17 +17,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.sk89q.worldedit.fabric.gametest;
+package com.sk89q.worldedit.worldgentest;
 
-import com.sk89q.worldedit.fabric.internal.FabricWorldEdit;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.animal.nautilus.ZombieNautilus;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -44,7 +43,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -53,43 +51,16 @@ import java.util.function.Predicate;
  */
 record ChunkArea(ServerLevel level, BlockPos center, int radius) {
 
-    // Ticks for forced chunks to start tracking entities, without which leftover entities would go unseen
-    private static final int LOAD_TICKS = 40;
-
     /**
      * The blocks of each section, or null for a section that is all air, and the entities.
      */
     record State(List<PalettedContainer<BlockState>> sections, Set<Entity> entities) {
-    }
 
-    /**
-     * Runs the check, then succeeds, once the chunks around the position are loaded. The check gets a player
-     * standing at the position, with no mask or block limit.
-     */
-    static void onLoadedChunks(GameTestHelper helper, BlockPos center, int radius,
-                               BiConsumer<CommandRules.RecordingPlayer, ChunkArea> check) {
-        ServerLevel level = helper.getLevel();
-        ChunkArea area = new ChunkArea(level, center, radius);
-        area.forEachChunk(chunk -> level.setChunkForced(chunk.getPos().x(), chunk.getPos().z(), true));
-        helper.runAfterDelay(LOAD_TICKS, () -> {
-            var configuration = FabricWorldEdit.getPlatform().getConfiguration();
-            boolean cheatMode = configuration.cheatMode;
-            configuration.cheatMode = true;
-            CommandRules.RecordingPlayer player = new CommandRules.RecordingPlayer(helper);
-            try {
-                area.forEachChunk(chunk -> helper.assertTrue(level.areEntitiesLoaded(chunk.getPos().pack()),
-                    "entities must be loaded in " + chunk.getPos() + ", or leftover ones would go unseen"));
-                player.getPlayer().snapTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 0, 0);
-                player.run(helper, "//gmask");
-                player.run(helper, "//limit -1");
-                check.accept(player, area);
-            } finally {
-                configuration.cheatMode = cheatMode;
-                level.getServer().getPlayerList().remove(player.getPlayer());
-                area.forEachChunk(chunk -> level.setChunkForced(chunk.getPos().x(), chunk.getPos().z(), false));
-            }
-            helper.succeed();
-        });
+        State withEntities(Set<Entity> more) {
+            Set<Entity> all = new HashSet<>(entities);
+            all.addAll(more);
+            return new State(sections, all);
+        }
     }
 
     /**
@@ -124,10 +95,31 @@ record ChunkArea(ServerLevel level, BlockPos center, int radius) {
         return new HashSet<>(level.getEntities((Entity) null, box, entity -> !(entity instanceof ServerPlayer)));
     }
 
+    /**
+     * The zombies in the area, including their variants such as drowned, that are riding another entity.
+     */
+    Set<Entity> ridingZombies() {
+        Set<Entity> riders = entities();
+        riders.removeIf(entity -> !(entity instanceof Zombie && entity.isPassenger()));
+        return riders;
+    }
+
+    void force(boolean forced) {
+        forEachChunk(chunk -> level.setChunkForced(chunk.getPos().x(), chunk.getPos().z(), forced));
+    }
+
+    boolean entitiesLoaded() {
+        boolean[] loaded = {true};
+        forEachChunk(chunk -> loaded[0] &= level.areEntitiesLoaded(chunk.getPos().pack()));
+        return loaded[0];
+    }
+
     private interface Difference {
         void accept(BlockPos pos, BlockState was, BlockState is);
     }
 
+    // Minecraft has one instance of each block state
+    @SuppressWarnings("ReferenceEquality")
     private void forEachDifference(State expected, Difference action) {
         int[] index = {0};
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

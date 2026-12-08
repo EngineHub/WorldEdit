@@ -128,6 +128,7 @@ listOf("bukkit", "core", "core-mc", "fabric", "neoforge", "sponge", "cli").forEa
     include("worldedit-libs:$it")
     include("worldedit-$it")
 }
+include("worldedit-bukkit:gametest")
 include("worldedit-mod")
 include("worldedit-libs:core:ap")
 
