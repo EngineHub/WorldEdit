@@ -20,6 +20,7 @@
 package com.sk89q.worldedit.bukkit.gametest;
 
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.entity.Player;
 import com.sk89q.worldedit.gametest.TestPlatform;
 import com.sk89q.worldedit.gametest.TestRegistration;
 import com.sk89q.worldedit.world.World;
@@ -30,6 +31,7 @@ import net.minecraft.gametest.framework.RetryOptions;
 import net.minecraft.gametest.framework.StructureGridSpawner;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Rotation;
 import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.CraftServer;
@@ -69,6 +71,11 @@ public class PaperGameTests extends JavaPlugin implements Listener, TestPlatform
     @Override
     public World world(ServerLevel level) {
         return BukkitAdapter.adapt(level.getWorld());
+    }
+
+    @Override
+    public Player player(ServerPlayer player) {
+        return BukkitAdapter.adapt(player.getBukkitEntity());
     }
 
     @Override

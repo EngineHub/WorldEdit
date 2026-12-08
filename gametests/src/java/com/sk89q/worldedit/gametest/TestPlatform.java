@@ -19,8 +19,10 @@
 
 package com.sk89q.worldedit.gametest;
 
+import com.sk89q.worldedit.entity.Player;
 import com.sk89q.worldedit.world.World;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
 
@@ -39,6 +41,14 @@ public interface TestPlatform {
      * @return the world
      */
     World world(ServerLevel level);
+
+    /**
+     * Get the player as WorldEdit sees it on this platform.
+     *
+     * @param player the player as Minecraft sees it
+     * @return the player
+     */
+    Player player(ServerPlayer player);
 
     /**
      * Tests that this platform cannot run, as the part of the id after the colon, with the reason.

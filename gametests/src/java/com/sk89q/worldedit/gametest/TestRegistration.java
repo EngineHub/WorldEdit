@@ -35,8 +35,8 @@ import net.minecraft.server.MinecraftServer;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Adds the tests to a running server, for platforms without a supported way to do so with code. Test instances
@@ -63,8 +63,9 @@ public final class TestRegistration {
         try {
             Field frozen = MappedRegistry.class.getDeclaredField("frozen");
             frozen.setAccessible(true);
-            Field tags = Holder.Reference.class.getDeclaredField("tags");
-            tags.setAccessible(true);
+            // A method, as the type of the field behind it has changed between versions
+            Method bindTags = Holder.Reference.class.getDeclaredMethod("bindTags", Collection.class);
+            bindTags.setAccessible(true);
             Method bindValue = Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);
             bindValue.setAccessible(true);
 
@@ -74,7 +75,7 @@ public final class TestRegistration {
                     GameTestInstance instance = instance(test, environment);
                     Holder.Reference<GameTestInstance> holder = registry.register(
                         ResourceKey.create(Registries.TEST_INSTANCE, test.id()), instance, RegistrationInfo.BUILT_IN);
-                    tags.set(holder, Set.of());
+                    bindTags.invoke(holder, List.of());
                     bindValue.invoke(holder, instance);
                     registered.add(holder);
                 }

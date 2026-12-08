@@ -31,6 +31,9 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
+
 /**
  * Checks that the side effects asked for through a {@link SideEffectSet} are the ones that happen in the
  * world, by looking at what vanilla does in response.
@@ -99,7 +102,7 @@ public class SideEffectsGameTest {
      * rather than a comparison with {@link SideEffect#LIGHTING} off: vanilla queues its own light check when
      * a block's emission changes, so the option makes no observable difference to such blocks.
      */
-    @GameTest
+    @GameTest(maxTicks = 2000)
     public void lightFollowsEmitterWithDefaultSideEffects(GameTestHelper helper) throws WorldEditException {
         World world = Adapt.world(helper.getLevel());
         BlockPos nativePos = helper.absolutePos(TEST_POS);
@@ -112,9 +115,7 @@ public class SideEffectsGameTest {
         world.setBlock(pos, BlockTypes.GLOWSTONE.getDefaultState(), SideEffectSet.defaults());
         // The light engine works off the main thread, so wait for it rather than for a fixed time
         helper.startSequence()
-            .thenWaitUntil(() -> helper.assertValueEqual(
-                helper.getLevel().getBrightness(LightLayer.BLOCK, above), 14, "light above a placed glowstone"
-            ))
+            .thenWaitUntil(() -> assertLight(helper, above, 14, "light above a placed glowstone"))
             .thenExecute(() -> {
                 try {
                     world.setBlock(pos, BlockTypes.AIR.getDefaultState(), SideEffectSet.defaults());
@@ -122,10 +123,18 @@ public class SideEffectsGameTest {
                     helper.fail(e.toString());
                 }
             })
-            .thenWaitUntil(() -> helper.assertValueEqual(
-                helper.getLevel().getBrightness(LightLayer.BLOCK, above), baseline, "light above a removed glowstone"
-            ))
+            .thenWaitUntil(() -> assertLight(helper, above, baseline, "light above a removed glowstone"))
             .thenSucceed();
+    }
+
+    // The light engine has a thread of its own, and the test server runs ticks back to back, so a number of ticks is no
+    // measure of the time it has had. Give it some for every tick that it is not done
+    private static void assertLight(GameTestHelper helper, BlockPos pos, int expected, String what) {
+        int light = helper.getLevel().getBrightness(LightLayer.BLOCK, pos);
+        if (light != expected) {
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(5));
+        }
+        helper.assertValueEqual(light, expected, what);
     }
 
     private boolean isLit(GameTestHelper helper) {

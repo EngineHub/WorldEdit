@@ -19,6 +19,7 @@
 
 package com.sk89q.worldedit.neoforge.gametest;
 
+import com.sk89q.worldedit.entity.Player;
 import com.sk89q.worldedit.gametest.GameTests;
 import com.sk89q.worldedit.gametest.TestPlatform;
 import com.sk89q.worldedit.neoforge.NeoForgeAdapter;
@@ -32,6 +33,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -72,6 +74,11 @@ public class NeoForgeGameTests implements TestPlatform {
     @Override
     public World world(ServerLevel level) {
         return NeoForgeAdapter.get().fromNativeWorld(level);
+    }
+
+    @Override
+    public Player player(ServerPlayer player) {
+        return NeoForgeAdapter.get().fromNativePlayer(player);
     }
 
     @Override

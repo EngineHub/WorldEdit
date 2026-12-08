@@ -19,6 +19,7 @@
 
 package com.sk89q.worldedit.fabric.gametest;
 
+import com.sk89q.worldedit.entity.Player;
 import com.sk89q.worldedit.fabric.FabricAdapter;
 import com.sk89q.worldedit.gametest.TestPlatform;
 import com.sk89q.worldedit.gametest.TestRegistration;
@@ -26,6 +27,7 @@ import com.sk89q.worldedit.world.World;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
 
@@ -43,6 +45,11 @@ public class FabricGameTests implements ModInitializer, TestPlatform {
     @Override
     public World world(ServerLevel level) {
         return FabricAdapter.get().fromNativeWorld(level);
+    }
+
+    @Override
+    public Player player(ServerPlayer player) {
+        return FabricAdapter.get().fromNativePlayer(player);
     }
 
     @Override

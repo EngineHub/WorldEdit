@@ -59,6 +59,7 @@ public final class GameTests {
         CommandGameTest.class,
         EntityCopyPasteGameTest.class,
         GenerationGameTest.class,
+        PlayerGameTest.class,
         RegenGameTest.class,
         RegistrationGameTest.class,
         SetCuboidGameTest.class,

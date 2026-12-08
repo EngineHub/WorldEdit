@@ -52,16 +52,24 @@ enum Habitat {
     SNOW_NICHE((x, y, z) -> x == 1 && z == 0 && (y == 0 || y == 1) ? Blocks.AIR : Blocks.SNOW_BLOCK),
     SULFUR_CAVE((_, y, _) -> y > 0 && y <= 8 ? Blocks.AIR : Blocks.SULFUR),
     END((_, y, _) -> y <= 0 ? Blocks.END_STONE : Blocks.AIR),
-    SKY((_, _, _) -> Blocks.AIR);
+    SKY((_, _, _) -> Blocks.AIR),
+    // Fossils are buried 15 to 25 blocks down. Last, as the other habitats do not reach down to take it away again
+    DEEP_STONE(32, (_, _, _) -> Blocks.STONE);
 
+    private final int depth;
     private final Shape shape;
 
     Habitat(Shape shape) {
+        this(10, shape);
+    }
+
+    Habitat(int depth, Shape shape) {
+        this.depth = depth;
         this.shape = shape;
     }
 
     void build(ServerLevel level, BlockPos floor) {
-        for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-16, -10, -16), floor.offset(16, 20, 16))) {
+        for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-16, -depth, -16), floor.offset(16, 20, 16))) {
             Block block = shape.at(pos.getX() - floor.getX(), pos.getY() - floor.getY(), pos.getZ() - floor.getZ());
             ChunkArea.place(level, pos, block.defaultBlockState());
         }

@@ -47,3 +47,41 @@ jobs:
         name: logs for ${{ matrix.os }}
         path: '**/*.log'
 
+
+  # The game tests on Fabric are part of the build above
+  game-tests:
+    name: Game tests on ${{ matrix.platform }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: NeoForge
+            task: ':worldedit-neoforge:runGameTest'
+          - platform: Paper
+            task: ':worldedit-bukkit:runGameTest'
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Set up JDK
+      uses: actions/setup-java@v5
+      with:
+        java-version: 25
+        distribution: 'temurin'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v5
+      with:
+        cache-read-only: ${{ !(github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/version/')) }}
+
+    - name: Run the game tests
+      run: ./gradlew ${{ matrix.task }} -s
+
+    - uses: actions/upload-artifact@v6
+      name: Archive Logs
+      if: always()
+      with:
+        name: game test logs for ${{ matrix.platform }}
+        path: '**/*.log'

@@ -19,7 +19,7 @@ On Windows `cmd`, use `gradlew` instead of `./gradlew`.
 | Client game tests (Fabric, opens a window) | `./gradlew :worldedit-fabric:runClientGameTest` |
 
 These decide pass or fail. The game tests are the same on all three platforms; they are in `gametests/`. Spigot is
-not covered. `./gradlew build` runs them on Fabric only.
+not covered. `./gradlew build` runs them on Fabric only; CI runs that, and has jobs of its own for NeoForge and Paper.
 
 ## Look at a game test in the game
 
