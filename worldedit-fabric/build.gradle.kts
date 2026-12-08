@@ -1,5 +1,6 @@
 import buildlogic.addEngineHubRepository
 import buildlogic.internalVersion
+import buildlogic.gameTestRun
 import buildlogic.withCuiProtocolDependsOnCommonRule
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import net.fabricmc.loom.task.RunGameTask
@@ -39,9 +40,18 @@ fabricApi {
     }
 }
 
-// World generation checks that every platform runs
+// Game tests that every platform runs
 sourceSets.named("gametest") {
-    java.srcDir(rootProject.file("worldgen-tests/src/java"))
+    java.srcDir(rootProject.file("gametests/src/java"))
+    resources.srcDir(rootProject.file("gametests/src/resources"))
+}
+
+val gameTestMarker = layout.buildDirectory.file("gametest-markers/registered")
+loom.runs.named("gameTest") {
+    property("worldedit.gametest.marker", gameTestMarker.get().asFile.absolutePath)
+}
+tasks.matching { it.name == "runGameTest" }.configureEach {
+    gameTestRun(gameTestMarker.get().asFile)
 }
 
 // Load the GameTests in the dev client, so they can be run and watched with /test

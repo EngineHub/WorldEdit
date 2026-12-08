@@ -12,10 +12,14 @@ On Windows `cmd`, use `gradlew` instead of `./gradlew`.
 | What | Command |
 |---|---|
 | Unit tests (no Minecraft) | `./gradlew :worldedit-core:test` |
-| Game tests (headless Minecraft) | `./gradlew :worldedit-fabric:runGameTest` |
-| Client game tests (opens a window) | `./gradlew :worldedit-fabric:runClientGameTest` |
+| Game tests on Fabric (headless Minecraft) | `./gradlew :worldedit-fabric:runGameTest` |
+| Game tests on NeoForge | `./gradlew :worldedit-neoforge:runGameTest` |
+| Game tests on Paper | `./gradlew :worldedit-bukkit:runGameTest` |
+| Game tests on all three | `./gradlew runGameTest --continue` |
+| Client game tests (Fabric, opens a window) | `./gradlew :worldedit-fabric:runClientGameTest` |
 
-These decide pass or fail.
+These decide pass or fail. The game tests are the same on all three platforms; they are in `gametests/`. Spigot is
+not covered. `./gradlew build` runs them on Fabric only.
 
 ## Look at a game test in the game
 
@@ -40,7 +44,7 @@ To just play with your change, use steps 1 and 2.
 
 ## Add a command
 
-If it changes blocks, add a method to `CommandGameTest` (in `worldedit-fabric/src/gametest`):
+If it changes blocks, add a method to `CommandGameTest` (in `gametests/`):
 
 ```java
 @GameTest
@@ -61,34 +65,35 @@ Then run it with `/test run worldedit-gametest:command_game_test_<method_name_in
 A command that changes no blocks goes in `commands-without-tests.txt` instead; test it separately if it changes
 something else, such as biomes or entities. Without either, `runGameTest` fails and names the command.
 
+## Platform differences
+
+Each platform has a class that registers the tests: `FabricGameTests`, `NeoForgeGameTests` and `PaperGameTests`.
+When a test fails on one platform only:
+
+- If the test assumes something about one platform, fix the test.
+- If it is a bug or a real difference in WorldEdit or the platform, add the test to `knownFailures()` in that class,
+  with the reason. It still runs but does not fail the run, and the log says so when it starts passing.
+- If the platform cannot run it at all, add it to `skipped()` instead, with the reason.
+
+Tests are listed there by their name without `worldedit-gametest:`. A name that matches no test is an error.
+
 ## Updating Minecraft
 
-Once WorldEdit compiles against the new version, run the game tests, and the world generation checks on the other
-platforms:
-
-| Platform | Command |
-|---|---|
-| Fabric | `./gradlew :worldedit-fabric:runGameTest` (part of all the game tests) |
-| NeoForge | `./gradlew :worldedit-neoforge:runGameTest` |
-| Paper | `./gradlew :worldedit-bukkit:gametest:runPaperGameTest` |
-
-The checks are the same code on all three, in `worldgen-tests`. They generate every structure, feature and tree the
-game has, undo each one, and try `//regen`. Spigot is not covered (WorldEdit refuses `//regen` there since 26.1).
+Once WorldEdit compiles against the new version, run the game tests on all three platforms. The `world_gen` tests
+generate every structure, feature and tree the game has, undo each one, and try `//regen`.
 
 - Something "was not generated" or "was not fully undone": WorldEdit's handling of that generator probably needs
-  updating. If the new thing merely needs surroundings the check does not have, add one to `Habitat`, or add it to
+  updating. If the new thing merely needs surroundings the test does not have, add one to `Habitat`, or add it to
   the list of ids that do not generate.
-- Known bugs are listed at the top of the check classes and reported by the `...Strict` checks, which do not fail
+- Known bugs are listed at the top of the check classes and reported by the `...Strict` tests, which do not fail
   the run.
-- If a platform cannot do a check, add it to `SKIPPED`, with the reason, in that platform's runner:
-  `WorldGenGameTest` (Fabric), `WorldGenGameTestMod` (NeoForge) or `WorldGenTestPlugin` (Paper).
-- A new check goes in `WorldGenChecks`, and needs a method in `WorldGenGameTest`.
+- A new world generation test goes in `WorldGenChecks`, and needs a method in `WorldGenGameTest`.
 
-On NeoForge and Paper each run starts a server of its own. Run on Fabric in your own world with `/test`, the checks
-overwrite terrain thousands of blocks from where you stand.
+Run in your own world with `/test`, these overwrite terrain thousands of blocks from where you stand.
 
 ## Add another kind of test
 
 - Core logic: a unit test in `worldedit-core/src/test`.
-- Behaviour that needs real Minecraft: a `@GameTest` method in `worldedit-fabric/src/gametest`, with the class
-  listed under `fabric-gametest` in `src/gametest/resources/fabric.mod.json` (see `SetCuboidGameTest`).
+- Behaviour that needs real Minecraft: a `@GameTest` method in `gametests/`, with a new class listed in `GameTests`
+  (see `SetCuboidGameTest`). Use only Minecraft and platform-neutral WorldEdit classes there; get the world with
+  `Adapt.world`.

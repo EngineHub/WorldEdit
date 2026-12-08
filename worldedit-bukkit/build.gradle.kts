@@ -141,3 +141,10 @@ configure<PublishingExtension> {
         from(components["java"])
     }
 }
+
+// Named as on the other platforms. The tests themselves are a plugin in a project of its own.
+tasks.register("runGameTest") {
+    group = "verification"
+    description = "Runs the game tests on a Paper server"
+    dependsOn(":worldedit-bukkit:gametest:runGameTest")
+}

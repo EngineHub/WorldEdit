@@ -13,8 +13,7 @@ In-game Minecraft map editor. Platform-agnostic core + thin per-platform layers.
 
 - Build everything: `./gradlew build` (compile, unit tests, checkstyle, ErrorProne, license headers, API checks). Jars: `<module>/build/libs/*-dist.jar`.
 - Core unit tests: `./gradlew :worldedit-core:test`. One class: add `--tests 'com.sk89q.worldedit.SomeTest'`.
-- Server GameTests (real Minecraft, headless): `./gradlew :worldedit-fabric:runGameTest`.
-- World generation checks (`//regen`, structures, features, trees; same code in `worldgen-tests` on every platform) on the other platforms: `./gradlew :worldedit-neoforge:runGameTest`, `./gradlew :worldedit-bukkit:gametest:runPaperGameTest`.
+- Server GameTests (real Minecraft, headless), the same tests on each platform: `./gradlew :worldedit-fabric:runGameTest`, `:worldedit-neoforge:runGameTest`, `:worldedit-bukkit:runGameTest`, or `./gradlew runGameTest --continue` for all three.
 - Test workflows (running one test in-game with `/test`, adding a command test): see [TESTING.md](TESTING.md).
 - Client GameTests (real client, screenshots): `./gradlew :worldedit-fabric:runClientGameTest`. Opens a game window, so needs a display (on headless Linux: `xvfb-run`). Screenshots → `worldedit-fabric/build/run/clientGameTest/screenshots/`.
 - Fix license headers: `./gradlew applyHeader applyTestHeader applyGametestHeader`.
@@ -36,10 +35,10 @@ Pick the cheapest level that proves the change; add higher levels when lower one
   - Extend `BaseWorldEditTest` (mocked platform). Call `TestRegistries.registerBlocks()` / `unregisterBlocks()` in `@BeforeAll` / `@AfterAll` for real block states from `test-blocks.json`.
   - `TestWorld` is an in-memory world (blocks + entities only). Run the operation against it and assert blocks.
   - Templates: `ForwardExtentCopyTest`, `VisitorTest`, `ChangeSetTest`, `ExtentWrappersTest`, `*ParserTest`.
-- **Server GameTests** (`worldedit-fabric/src/gametest`) — when behaviour depends on real Minecraft: block entities/NBT, side effects, entities, biomes, generation, regen, snapshots, platform adapters.
-  - `@GameTest` methods; register the class under `fabric-gametest` in `src/gametest/resources/fabric.mod.json`.
+- **Server GameTests** (`gametests/`, run on Fabric, NeoForge and Paper) — when behaviour depends on real Minecraft: block entities/NBT, side effects, entities, biomes, generation, regen, snapshots, platform adapters.
+  - `@GameTest` methods; list a new class in `GameTests`. No Fabric, NeoForge, Bukkit or `core-mc` imports. Platform-only failures go in that platform's `knownFailures()` (see TESTING.md).
   - Template: `SetCuboidGameTest`.
-- **Client GameTests** (same source set, `FabricClientGameTest`) — when it matters what the player types or sees: commands end to end, chat output, rendering, CUI.
+- **Client GameTests** (`worldedit-fabric/src/gametest`, `FabricClientGameTest`) — when it matters what the player types or sees: commands end to end, chat output, rendering, CUI.
   - Register under `fabric-client-gametest`. Create worlds with `allowCommands` on or WorldEdit commands are "unknown".
   - Take screenshots and look at them; don't assert on pixels.
   - Template: `SetCommandClientGameTest`.
@@ -68,7 +67,7 @@ When asked "run the game with this change" (or similar): launch it for the user 
 
 - `worldedit-core` — editing, commands, events, registries, config, i18n. Most work here.
 - `worldedit-core-mc` — vanilla-MC code shared by Fabric + NeoForge.
-- `worldedit-fabric`, `worldedit-neoforge` — thin loader layers; `worldedit-mod` merges them. GameTests live in `worldedit-fabric/src/gametest`; the world generation checks also run on NeoForge (`worldedit-neoforge/src/gametest`) and Paper (`worldedit-bukkit/gametest`), from shared sources in `worldgen-tests`.
+- `worldedit-fabric`, `worldedit-neoforge` — thin loader layers; `worldedit-mod` merges them. Server GameTests live in `gametests/`, with a small runner per platform in `worldedit-fabric/src/gametest`, `worldedit-neoforge/src/gametest` and `worldedit-bukkit/gametest`.
 - `worldedit-bukkit` — Bukkit/Paper. NMS in `adapters/adapter-<mcver>`; new MC version = new dir + `settings.gradle.kts` entry.
 - `worldedit-sponge`, `worldedit-cli` — other platforms.
 - `worldedit-libs` — shaded API deps (Piston, kyori text → `util.formatting.text`).

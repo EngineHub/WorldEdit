@@ -32,3 +32,4 @@
 *.so            binary
 *.war           binary
 *.jks           binary
+*.nbt           binary

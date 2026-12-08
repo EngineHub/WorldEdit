@@ -1,5 +1,5 @@
 import buildlogic.addEngineHubRepository
-import buildlogic.checkWorldGenResults
+import buildlogic.gameTestRun
 import buildlogic.internalVersion
 import buildlogic.withCuiProtocolDependsOnCommonRule
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
@@ -65,17 +65,18 @@ dependencies {
     "coreResourcesScope"(project(":worldedit-core-mc"))
 }
 
-// World generation checks that every platform runs
+// Game tests that every platform runs
 val gametest = sourceSets.create("gametest") {
-    java.srcDir(rootProject.file("worldgen-tests/src/java"))
+    java.srcDir(rootProject.file("gametests/src/java"))
+    resources.srcDir(rootProject.file("gametests/src/resources"))
     // Only to compile against: the server loads the jar that is released, not these classes
     compileClasspath += sourceSets["main"].output + sourceSets["main"].compileClasspath
 }
 dependencies {
     "gametestImplementation"(libs.neoforge)
 }
-val worldGenRunDirectory = layout.buildDirectory.dir("run/gameTest")
-val worldGenResults = worldGenRunDirectory.map { it.dir("results") }
+val gameTestRunDirectory = layout.buildDirectory.dir("run/gameTest")
+val gameTestMarker = layout.buildDirectory.file("gametest-markers/registered")
 
 runs {
     val runConfig = Action<Run> {
@@ -88,9 +89,9 @@ runs {
     register("client").configure(runConfig)
     register("server").configure(runConfig)
     register("gameTestServer").configure {
-        workingDirectory(worldGenRunDirectory.get().asFile.canonicalPath)
+        workingDirectory(gameTestRunDirectory.get().asFile.canonicalPath)
         modSources.add("worldedit_gametest", gametest)
-        systemProperties.put("worldgentest.results", worldGenResults.get().asFile.absolutePath)
+        systemProperties.put("worldedit.gametest.marker", gameTestMarker.get().asFile.absolutePath)
     }
 }
 
@@ -155,9 +156,8 @@ tasks.jarJar {
 }
 
 tasks.matching { it.name == "runGameTestServer" }.configureEach {
-    val results = worldGenResults.get().asFile
-    val world = worldGenRunDirectory.get().asFile.resolve("gametestworld")
-    val mods = worldGenRunDirectory.get().asFile.resolve("mods")
+    val world = gameTestRunDirectory.get().asFile.resolve("gametestworld")
+    val mods = gameTestRunDirectory.get().asFile.resolve("mods")
     // The jar that is released for NeoForge, which is also the one for Fabric
     dependsOn(":worldedit-mod:jar")
     // Named exactly, so that a jar left over from another version cannot be tested by mistake
@@ -181,17 +181,13 @@ tasks.matching { it.name == "runGameTestServer" }.configureEach {
         mods.deleteRecursively()
         mods.mkdirs()
         releasedJar.copyTo(mods.resolve(releasedJar.name))
-        // Nothing left over from an earlier run may count
-        results.deleteRecursively()
         world.deleteRecursively()
     }
-    doLast {
-        checkWorldGenResults(results)
-    }
+    gameTestRun(gameTestMarker.get().asFile)
 }
 
 tasks.register("runGameTest") {
     group = "verification"
-    description = "Runs the world generation checks on a NeoForge server"
+    description = "Runs the game tests on a NeoForge server"
     dependsOn("runGameTestServer")
 }
