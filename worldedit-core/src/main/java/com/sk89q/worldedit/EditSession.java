@@ -2696,12 +2696,11 @@ public class EditSession implements Extent, AutoCloseable {
 
     /**
      * Hollows out the region (bounding-box mode is semi-well-defined for non-cuboid selections).
-     * The startingPositions parameter takes precedence over usePlacementPosition.
      *
      * @param region            the region to hollow out.
      * @param thickness         the thickness of the shell to leave (manhattan distance)
      * @param pattern           The block pattern to use
-     * @param openSides         Open up faces touching the region bounding box
+     * @param openSides         Open up faces touching the region bounding box, ignored if startingPositions is set
      * @param startingPositions Positions to consider as 'outside'. If null, use the selection bounding box
      * @param useBlockGeometry  Consider block geometry when detecting object shell
      * @param includeMask       Mask of blocks eligible for shell detection
@@ -2751,10 +2750,14 @@ public class EditSession implements Extent, AutoCloseable {
             }
         }
 
-        // The set of blocks that were seen
+        // Positions to keep: everything the fill reached, whether or not it could get
+        // inside, later grown inward to the requested thickness. The rest of the region
+        // gets replaced. In non-geometry mode this also prevents queueing a block twice.
         final Set<BlockVector3> visible = new HashSet<>(startingPositions);
 
-        // The set of blocks that were not only seen, but entered
+        // Geometry mode only: positions the fill has got inside (through an open face,
+        // or by being a starting position) and has therefore queued for expansion.
+        // A block can be visible (touched, so kept) without being entered.
         final Set<BlockVector3> entered = new HashSet<>(startingPositions);
 
         // Do BFS to find more visible blocks
