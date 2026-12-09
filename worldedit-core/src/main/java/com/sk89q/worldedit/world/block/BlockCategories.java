@@ -133,6 +133,7 @@ public final class BlockCategories {
     public static final BlockCategory ENDERMAN_DOES_NOT_TELEPORT_TO = get("minecraft:enderman_does_not_teleport_to");
     public static final BlockCategory ENDERMAN_HOLDABLE = get("minecraft:enderman_holdable");
     public static final BlockCategory ENTITIES_CAN_TELEPORT_TO = get("minecraft:entities_can_teleport_to");
+    public static final BlockCategory FACE_OCCLUDING_ICE_BLOCKS = get("minecraft:face_occluding_ice_blocks");
     public static final BlockCategory FALL_DAMAGE_RESETTING = get("minecraft:fall_damage_resetting");
     public static final BlockCategory FEATURES_CANNOT_REPLACE = get("minecraft:features_cannot_replace");
     public static final BlockCategory FENCE_GATES = get("minecraft:fence_gates");
@@ -158,6 +159,8 @@ public final class BlockCategories {
     public static final BlockCategory HUGE_BROWN_MUSHROOM_CAN_PLACE_ON = get("minecraft:huge_brown_mushroom_can_place_on");
     public static final BlockCategory HUGE_RED_MUSHROOM_CAN_PLACE_ON = get("minecraft:huge_red_mushroom_can_place_on");
     public static final BlockCategory ICE = get("minecraft:ice");
+    public static final BlockCategory ICE_CAVE_ORE_REPLACEABLES = get("minecraft:ice_cave_ore_replaceables");
+    public static final BlockCategory ICE_CREVASSE_REPLACEABLES = get("minecraft:ice_crevasse_replaceables");
     public static final BlockCategory ICE_MELTS_WHEN_DESTROYED_ABOVE = get("minecraft:ice_melts_when_destroyed_above");
     public static final BlockCategory ICE_SPIKE_REPLACEABLE = get("minecraft:ice_spike_replaceable");
     public static final BlockCategory IMPERMEABLE = get("minecraft:impermeable");
@@ -174,9 +177,11 @@ public final class BlockCategories {
     public static final BlockCategory INSIDE_STEP_SOUND_BLOCKS = get("minecraft:inside_step_sound_blocks");
     public static final BlockCategory INVALID_SPAWN_INSIDE = get("minecraft:invalid_spawn_inside");
     public static final BlockCategory IRON_ORES = get("minecraft:iron_ores");
+    public static final BlockCategory JUKEBOX_CONTAINERS = get("minecraft:jukebox_containers");
     public static final BlockCategory JUNGLE_LOGS = get("minecraft:jungle_logs");
     public static final BlockCategory LANTERNS = get("minecraft:lanterns");
     public static final BlockCategory LAPIS_ORES = get("minecraft:lapis_ores");
+    public static final BlockCategory LARGE_ICICLE_REPLACEABLE = get("minecraft:large_icicle_replaceable");
     public static final BlockCategory LAVA_POOL_STONE_CANNOT_REPLACE = get("minecraft:lava_pool_stone_cannot_replace");
     @Deprecated public static final BlockCategory LAVA_POOL_STONE_REPLACEABLES = get("minecraft:lava_pool_stone_replaceables");
     public static final BlockCategory LEAVES = get("minecraft:leaves");
@@ -188,6 +193,7 @@ public final class BlockCategories {
     public static final BlockCategory MANGROVE_LOGS = get("minecraft:mangrove_logs");
     public static final BlockCategory MANGROVE_LOGS_CAN_GROW_THROUGH = get("minecraft:mangrove_logs_can_grow_through");
     public static final BlockCategory MANGROVE_ROOTS_CAN_GROW_THROUGH = get("minecraft:mangrove_roots_can_grow_through");
+    public static final BlockCategory MELTS_ICICLE_ABOVE = get("minecraft:melts_icicle_above");
     public static final BlockCategory MINEABLE_AXE = get("minecraft:mineable/axe");
     public static final BlockCategory MINEABLE_HOE = get("minecraft:mineable/hoe");
     public static final BlockCategory MINEABLE_PICKAXE = get("minecraft:mineable/pickaxe");
@@ -213,6 +219,15 @@ public final class BlockCategories {
     public static final BlockCategory OVERWORLD_NATURAL_LOGS = get("minecraft:overworld_natural_logs");
     public static final BlockCategory PALE_OAK_LOGS = get("minecraft:pale_oak_logs");
     public static final BlockCategory PARROTS_SPAWNABLE_ON = get("minecraft:parrots_spawnable_on");
+    public static final BlockCategory PATHFINDING_AVOID_IN_AIR = get("minecraft:pathfinding/avoid_in_air");
+    public static final BlockCategory PATHFINDING_DAMAGE_CAUTIOUS = get("minecraft:pathfinding/damage_cautious");
+    public static final BlockCategory PATHFINDING_DAMAGING = get("minecraft:pathfinding/damaging");
+    public static final BlockCategory PATHFINDING_DROP_DOWN = get("minecraft:pathfinding/drop_down");
+    public static final BlockCategory PATHFINDING_LEAVES = get("minecraft:pathfinding/leaves");
+    public static final BlockCategory PATHFINDING_OPEN = get("minecraft:pathfinding/open");
+    public static final BlockCategory PATHFINDING_POWDER_SNOW = get("minecraft:pathfinding/powder_snow");
+    public static final BlockCategory PATHFINDING_RAILS = get("minecraft:pathfinding/rails");
+    public static final BlockCategory PATHFINDING_STICKY = get("minecraft:pathfinding/sticky");
     public static final BlockCategory PIGLIN_REPELLENTS = get("minecraft:piglin_repellents");
     public static final BlockCategory PLANKS = get("minecraft:planks");
     @Deprecated public static final BlockCategory PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS = get("minecraft:plays_ambient_desert_block_sounds");
@@ -311,6 +326,8 @@ public final class BlockCategories {
     public static final BlockCategory TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS = get("minecraft:triggers_ambient_desert_dry_vegetation_block_sounds");
     public static final BlockCategory TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS = get("minecraft:triggers_ambient_desert_sand_block_sounds");
     public static final BlockCategory TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS = get("minecraft:triggers_ambient_dried_ghast_block_sounds");
+    public static final BlockCategory TRIGGERS_AMBIENT_ICE_BLOCK_SOUNDS = get("minecraft:triggers_ambient_ice_block_sounds");
+    public static final BlockCategory TRIGGERS_AMBIENT_ICE_CRYSTAL_SOUNDS = get("minecraft:triggers_ambient_ice_crystal_sounds");
     public static final BlockCategory TURNS_INTO_DIRT_PATH = get("minecraft:turns_into_dirt_path");
     public static final BlockCategory TURNS_INTO_FARMLAND = get("minecraft:turns_into_farmland");
     public static final BlockCategory UNCARVABLE = get("minecraft:uncarvable");
@@ -323,6 +340,7 @@ public final class BlockCategories {
     public static final BlockCategory WALL_CORALS = get("minecraft:wall_corals");
     public static final BlockCategory WALL_HANGING_SIGNS = get("minecraft:wall_hanging_signs");
     public static final BlockCategory WALL_POST_OVERRIDE = get("minecraft:wall_post_override");
+    public static final BlockCategory WALL_SIDE_SHAPE_OVERRIDE = get("minecraft:wall_side_shape_override");
     public static final BlockCategory WALL_SIGNS = get("minecraft:wall_signs");
     public static final BlockCategory WALLS = get("minecraft:walls");
     public static final BlockCategory WARPED_STEMS = get("minecraft:warped_stems");

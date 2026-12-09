@@ -160,9 +160,8 @@ public final class Constants {
      */
     public static final int DATA_VERSION_MC_26_3 = 5023;
 
-
     /**
      * The DataVersion for Minecraft 26.4.
      */
-    public static final int DATA_VERSION_MC_26_4 = 5135;
+    public static final int DATA_VERSION_MC_26_4 = 5136;
 }

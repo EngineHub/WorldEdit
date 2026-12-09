@@ -240,8 +240,7 @@ public final class PaperweightAdapter implements BukkitImplAdapter {
         var _ = CraftServer.class.cast(Bukkit.getServer());
 
         int dataVersion = SharedConstants.getCurrentVersion().dataVersion().version();
-        // TODO Fix for actual release (not rc-2)
-        if (dataVersion < Constants.DATA_VERSION_MC_26_4) {
+        if (dataVersion != Constants.DATA_VERSION_MC_26_4) {
             if (dataVersion <= Constants.DATA_VERSION_MC_26_3) {
                 throw new RuntimeException("Force prevent this loading on <=26.3");
             }
