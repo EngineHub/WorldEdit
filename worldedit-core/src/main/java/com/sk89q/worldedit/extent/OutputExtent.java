@@ -91,7 +91,8 @@ public interface OutputExtent {
      * <p>
      *     As implementation varies per Minecraft version, this may set more than
      *     this position's biome. On versions prior to 1.15, this will set the entire
-     *     column. On later versions it will set the 4x4x4 cube.
+     *     column. On versions prior to 26.4, it will set the 4x4x4 cube; on 26.4 and
+     *     later, it sets the biome at this block.
      * </p>
      *
      * @param position the (x, y, z) location to set the biome at

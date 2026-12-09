@@ -77,7 +77,7 @@ public class ForwardExtentCopy implements Operation {
     private EntityVisitor lastEntityVisitor;
 
     private int affectedBlocks;
-    private int affectedBiomeCols;
+    private int affectedBiomes;
     private int affectedEntities;
 
     /**
@@ -259,7 +259,7 @@ public class ForwardExtentCopy implements Operation {
      * @return the number of affected
      */
     public int getAffected() {
-        return affectedBlocks + affectedBiomeCols + affectedEntities;
+        return affectedBlocks + affectedBiomes + affectedEntities;
     }
 
     @Override
@@ -269,7 +269,7 @@ public class ForwardExtentCopy implements Operation {
             lastVisitor = null;
         }
         if (lastBiomeVisitor != null) {
-            affectedBiomeCols += lastBiomeVisitor.getAffected();
+            affectedBiomes += lastBiomeVisitor.getAffected();
             lastBiomeVisitor = null;
         }
         if (lastEntityVisitor != null) {
@@ -338,7 +338,7 @@ public class ForwardExtentCopy implements Operation {
             TranslatableComponent.of("worldedit.operation.affected.block",
                     TextComponent.of(affectedBlocks)).color(TextColor.LIGHT_PURPLE),
             TranslatableComponent.of("worldedit.operation.affected.biome",
-                    TextComponent.of(affectedBiomeCols)).color(TextColor.LIGHT_PURPLE),
+                    TextComponent.of(affectedBiomes)).color(TextColor.LIGHT_PURPLE),
             TranslatableComponent.of("worldedit.operation.affected.entity",
                     TextComponent.of(affectedEntities)).color(TextColor.LIGHT_PURPLE)
         );

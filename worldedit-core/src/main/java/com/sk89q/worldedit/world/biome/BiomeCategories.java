@@ -28,6 +28,7 @@ package com.sk89q.worldedit.world.biome;
 public final class BiomeCategories {
     public static final BiomeCategory ALLOWS_SURFACE_SLIME_SPAWNS = get("minecraft:allows_surface_slime_spawns");
     public static final BiomeCategory ALLOWS_TROPICAL_FISH_SPAWNS_AT_ANY_HEIGHT = get("minecraft:allows_tropical_fish_spawns_at_any_height");
+    public static final BiomeCategory GENERATED_IN_BELOW_ZERO_RETROGEN = get("minecraft:generated_in_below_zero_retrogen");
     @Deprecated public static final BiomeCategory HAS_CLOSER_WATER_FOG = get("minecraft:has_closer_water_fog");
     public static final BiomeCategory HAS_STRUCTURE_ABANDONED_CAMP_BAMBOO_JUNGLE = get("minecraft:has_structure/abandoned_camp_bamboo_jungle");
     public static final BiomeCategory HAS_STRUCTURE_ABANDONED_CAMP_BIRCH_FOREST = get("minecraft:has_structure/abandoned_camp_birch_forest");
@@ -84,6 +85,7 @@ public final class BiomeCategories {
     @Deprecated public static final BiomeCategory INCREASED_FIRE_BURNOUT = get("minecraft:increased_fire_burnout");
     public static final BiomeCategory IS_BADLANDS = get("minecraft:is_badlands");
     public static final BiomeCategory IS_BEACH = get("minecraft:is_beach");
+    public static final BiomeCategory IS_CAVE = get("minecraft:is_cave");
     public static final BiomeCategory IS_DEEP_OCEAN = get("minecraft:is_deep_ocean");
     public static final BiomeCategory IS_END = get("minecraft:is_end");
     public static final BiomeCategory IS_FOREST = get("minecraft:is_forest");
@@ -106,6 +108,7 @@ public final class BiomeCategories {
     @Deprecated public static final BiomeCategory SNOW_GOLEM_MELTS = get("minecraft:snow_golem_melts");
     public static final BiomeCategory SPAWNS_COLD_VARIANT_FARM_ANIMALS = get("minecraft:spawns_cold_variant_farm_animals");
     public static final BiomeCategory SPAWNS_COLD_VARIANT_FROGS = get("minecraft:spawns_cold_variant_frogs");
+    public static final BiomeCategory SPAWNS_COLD_VARIANTS_UNDERGROUND = get("minecraft:spawns_cold_variants_underground");
     public static final BiomeCategory SPAWNS_CORAL_VARIANT_ZOMBIE_NAUTILUS = get("minecraft:spawns_coral_variant_zombie_nautilus");
     public static final BiomeCategory SPAWNS_GOLD_RABBITS = get("minecraft:spawns_gold_rabbits");
     public static final BiomeCategory SPAWNS_SNOW_FOXES = get("minecraft:spawns_snow_foxes");

@@ -37,6 +37,7 @@ import com.sk89q.worldedit.world.DataFixer;
 import com.sk89q.worldedit.world.World;
 import com.sk89q.worldedit.world.registry.Registries;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,6 +59,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
 public abstract class CoreMcPlatform extends AbstractPlatform implements MultiUserPlatform {
@@ -108,6 +110,14 @@ public abstract class CoreMcPlatform extends AbstractPlatform implements MultiUs
      * {@return the platform-specific {@link CoreMcAdapter}}
      */
     public abstract CoreMcAdapter getAdapter();
+
+    /**
+     * Adapt a WorldEdit actor predicate for the platform's command tree.
+     */
+    @Nullable
+    public Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
+        return source -> requirement.test(getAdapter().adaptCommandSource(source));
+    }
 
     /**
      * {@return the registry access of this platform's server}
