@@ -21,10 +21,12 @@ package com.sk89q.worldedit.neoforge.internal;
 
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.coremc.internal.CoreMcPlatform;
+import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.neoforge.NeoForgeAdapter;
 import com.sk89q.worldedit.util.io.ResourceLoader;
 import com.sk89q.worldedit.util.lifecycle.Lifecycled;
 import com.sk89q.worldedit.util.lifecycle.SimpleLifecycled;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +37,9 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.enginehub.worldeditcui.protocol.CUIPacket;
+
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 
 class NeoForgePlatform extends CoreMcPlatform {
 
@@ -56,6 +61,13 @@ class NeoForgePlatform extends CoreMcPlatform {
     @Override
     public NeoForgeAdapter getAdapter() {
         return NeoForgeAdapter.get();
+    }
+
+    @Override
+    @Nullable
+    public Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
+        // TODO: Re-add once NeoForge provides API for command permissions.
+        return null;
     }
 
     @Override

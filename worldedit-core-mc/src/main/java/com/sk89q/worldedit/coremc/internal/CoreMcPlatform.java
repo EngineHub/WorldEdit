@@ -114,6 +114,7 @@ public abstract class CoreMcPlatform extends AbstractPlatform implements MultiUs
     /**
      * Adapt a WorldEdit actor predicate for the platform's command tree.
      */
+    @Nullable
     public Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
         return source -> requirement.test(getAdapter().adaptCommandSource(source));
     }

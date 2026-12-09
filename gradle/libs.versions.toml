@@ -20,7 +20,7 @@ crankcase = "0.1.3"
 fabric-api = "0.169.2+26.4"
 
 neogradle = "7.1.39"
-neoforge-minecraft = "26.3"
+neoforge-minecraft = "26.4"
 
 sponge-minecraft = "26.3"
 # https://repo.spongepowered.org/service/rest/repository/browse/maven-public/org/spongepowered/spongeapi/
@@ -106,7 +106,7 @@ fabric-minecraft = "com.mojang:minecraft:26.4"
 fabric-loader = "net.fabricmc:fabric-loader:0.20.1"
 fabric-permissions-api = "me.lucko:fabric-permissions-api:0.7.2"
 
-neoforge = "net.neoforged:neoforge:26.3.0.83"
+neoforge = "net.neoforged:neoforge:26.4.0.0-beta"
 
 # Mojang-provided libraries, validated by `:worldedit-fabric:verifyMinecraftLibraries`
 guava = "com.google.guava:guava:33.8.0-jre"

@@ -46,6 +46,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -91,12 +92,16 @@ public final class CoreMcCommandWrapper {
                     ))
                     .executes(commandRunner));
             if (command.getCondition() != org.enginehub.piston.Command.Condition.TRUE) {
-                base.requires(requirementsFor(command));
+                Predicate<CommandSourceStack> requirement = requirementsFor(command);
+                if (requirement != null) {
+                    base.requires(requirement);
+                }
             }
             dispatcher.register(base);
         }
     }
 
+    @Nullable
     private Predicate<CommandSourceStack> requirementsFor(org.enginehub.piston.Command mapping) {
         return platform.createCommandRequirement(actor -> {
             InjectedValueStore values = MapBackedValueStore.create();
