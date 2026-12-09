@@ -22,10 +22,10 @@ fabric-api = "0.169.2+26.4"
 neogradle = "7.1.39"
 neoforge-minecraft = "26.4"
 
-sponge-minecraft = "26.3"
+sponge-minecraft = "26.4"
 # https://repo.spongepowered.org/service/rest/repository/browse/maven-public/org/spongepowered/spongeapi/
-sponge-api = "21.0.0-20261205.033446-7"
-sponge-api-major = "21"
+sponge-api = "22.0.0-20261208.170349-1"
+sponge-api-major = "22"
 
 sponge-vanillagradle = "0.3.2"
 
