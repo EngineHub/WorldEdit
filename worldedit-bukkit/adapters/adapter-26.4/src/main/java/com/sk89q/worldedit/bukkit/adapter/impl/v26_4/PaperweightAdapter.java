@@ -468,7 +468,7 @@ public final class PaperweightAdapter implements BukkitImplAdapter {
         final ServerLevel handle = craftWorld.getHandle();
         LevelChunk chunk = handle.getChunk(x >> 4, z >> 4);
 
-        return biomeTypeFromNMSCache.computeIfAbsent(chunk.getBiome(x >> 2, y >> 2, z >> 2), b -> BiomeType.REGISTRY.get(b.unwrapKey().orElseThrow().identifier().toString()));
+        return biomeTypeFromNMSCache.computeIfAbsent(chunk.getBiome(x, y, z), b -> BiomeType.REGISTRY.get(b.unwrapKey().orElseThrow().identifier().toString()));
     }
 
     @Override
@@ -485,7 +485,7 @@ public final class PaperweightAdapter implements BukkitImplAdapter {
         LevelChunk chunk = handle.getChunk(x >> 4, z >> 4);
         var biomeArray = (PalettedContainer<Holder<Biome>>) chunk.getSection(chunk.getSectionIndex(y)).getBiomes();
         biomeArray.getAndSetUnchecked(
-                (x >> 2) & 3, (y >> 2) & 3, (z >> 2) & 3,
+                SectionPos.sectionRelative(x), SectionPos.sectionRelative(y), SectionPos.sectionRelative(z),
                 biomeTypeToNMSCache.computeIfAbsent(biome, b -> craftWorld.getHandle().registryAccess().lookup(Registries.BIOME)
                         .orElseThrow()
                         .getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse(b.id()))))

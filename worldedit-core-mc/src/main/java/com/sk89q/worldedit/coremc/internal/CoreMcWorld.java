@@ -232,7 +232,7 @@ public final class CoreMcWorld extends AbstractWorld {
 
     private BiomeType getBiomeInChunk(BlockVector3 position, ChunkAccess chunk) {
         return platform.getAdapter().fromNativeBiome(
-            chunk.getBiome(position.x() >> 2, position.y() >> 2, position.z() >> 2).value()
+            chunk.getBiome(position.x(), position.y(), position.z()).value()
         );
     }
 
@@ -245,7 +245,9 @@ public final class CoreMcWorld extends AbstractWorld {
         // Screw it, we know it's really mutable...
         var biomeArray = (PalettedContainer<Holder<Biome>>) chunk.getSection(chunk.getSectionIndex(position.y())).getBiomes();
         biomeArray.getAndSetUnchecked(
-            (position.x() >> 2) & 3, (position.y() >> 2) & 3, (position.z() >> 2) & 3,
+            SectionPos.sectionRelative(position.x()),
+            SectionPos.sectionRelative(position.y()),
+            SectionPos.sectionRelative(position.z()),
             getWorld().registryAccess().lookupOrThrow(Registries.BIOME)
                 .getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse(biome.id())))
         );

@@ -82,8 +82,9 @@ public interface InputExtent {
      *
      * <p>
      *     As implementation varies per Minecraft version, this may not exactly get
-     *     this positions biome. On versions prior to 1.15, this will get the entire
-     *     column. On later versions it will get the 4x4x4 cube's biome.
+     *     this position's biome. On versions prior to 1.15, this will get the entire
+     *     column. On versions prior to 26.4, it will get the 4x4x4 cube's biome; on
+     *     26.4 and later, it gets the biome at this block.
      * </p>
      *
      * @param position the (x, y, z) location to check the biome at
