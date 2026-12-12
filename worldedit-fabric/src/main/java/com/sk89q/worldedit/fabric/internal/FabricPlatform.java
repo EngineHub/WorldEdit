@@ -55,6 +55,7 @@ class FabricPlatform extends CoreMcPlatform {
 
     @Override
     protected Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
+        // Use `true` as the fallback to allow WorldEdit commands to run without confirmation from text components.
         return PermissionPredicates.custom(context -> {
             if (context.get(PermissionContext.ENTITY) instanceof ServerPlayer player) {
                 return requirement.test(getAdapter().fromNativePlayer(player));
@@ -66,7 +67,7 @@ class FabricPlatform extends CoreMcPlatform {
             // Contexts with no sender, like the one used to compile datapack functions, are allowed because later when
             // the command runs it checks the actual sender. Players we can't look up, like offline ones, are denied.
             return context.type() != PermissionContext.Type.PLAYER;
-        }, false);
+        }, true);
     }
 
     @Override
