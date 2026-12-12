@@ -60,7 +60,12 @@ class FabricPlatform extends CoreMcPlatform {
                 return requirement.test(getAdapter().fromNativePlayer(player));
             }
             CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
-            return source != null && requirement.test(getAdapter().adaptCommandSource(source));
+            if (source != null) {
+                return requirement.test(getAdapter().adaptCommandSource(source));
+            }
+            // Contexts with no sender, like the one used to compile datapack functions, are allowed because later when
+            // the command runs it checks the actual sender. Players we can't look up, like offline ones, are denied.
+            return context.type() != PermissionContext.Type.PLAYER;
         }, false);
     }
 
