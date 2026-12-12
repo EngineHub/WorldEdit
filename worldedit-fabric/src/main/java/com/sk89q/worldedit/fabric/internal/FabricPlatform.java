@@ -54,7 +54,7 @@ class FabricPlatform extends CoreMcPlatform {
     }
 
     @Override
-    public Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
+    protected Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
         return PermissionPredicates.custom(context -> {
             if (context.get(PermissionContext.ENTITY) instanceof ServerPlayer player) {
                 return requirement.test(getAdapter().fromNativePlayer(player));

@@ -65,7 +65,7 @@ class NeoForgePlatform extends CoreMcPlatform {
 
     @Override
     @Nullable
-    public Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
+    protected Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
         // TODO: Re-add once NeoForge provides API for command permissions.
         return null;
     }
