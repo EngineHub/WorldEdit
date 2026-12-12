@@ -104,20 +104,26 @@ public abstract class CoreMcPlatform extends AbstractPlatform implements MultiUs
     protected void extraOnBlockStateChange(ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
     }
 
+    /**
+     * Adapt a WorldEdit actor predicate for the platform's command tree.
+     *
+     * <p>
+     * The returned predicate must be a type that Minecraft's command tree accepts, such as
+     * {@link net.minecraft.server.permissions.PermissionProviderCheck}. Other predicates throw when the tree is built.
+     * </p>
+     *
+     * @param requirement the requirement the actor running the command must meet
+     * @return the requirement for the command node, or {@code null} if the platform can't express it
+     */
+    @Nullable
+    protected abstract Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement);
+
     // endregion
 
     /**
      * {@return the platform-specific {@link CoreMcAdapter}}
      */
     public abstract CoreMcAdapter getAdapter();
-
-    /**
-     * Adapt a WorldEdit actor predicate for the platform's command tree.
-     */
-    @Nullable
-    public Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
-        return source -> requirement.test(getAdapter().adaptCommandSource(source));
-    }
 
     /**
      * {@return the registry access of this platform's server}
