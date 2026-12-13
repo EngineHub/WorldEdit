@@ -65,6 +65,10 @@ import com.sk89q.worldedit.regions.ConvexPolyhedralRegion;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.regions.RegionOperationException;
+import com.sk89q.worldedit.regions.RegionSelector;
+import com.sk89q.worldedit.regions.Regions;
+import com.sk89q.worldedit.regions.selector.CuboidRegionSelector;
+import com.sk89q.worldedit.regions.selector.ExtendingCuboidRegionSelector;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import com.sk89q.worldedit.util.SideEffectSet;
 import com.sk89q.worldedit.util.formatting.component.TextUtils;
@@ -395,6 +399,8 @@ public class RegionCommands {
                          BlockVector3 offset,
                      @Switch(name = 's', desc = "Shift the selection to the last stacked copy")
                          boolean moveSelection,
+                     @Switch(name = 'S', desc = "Expand the selection to cover the original and every copy")
+                         boolean expandSelection,
                      @Switch(name = 'a', desc = "Ignore air blocks")
                          boolean ignoreAirBlocks,
                      @Switch(name = 'e', desc = "Also copy entities")
@@ -406,6 +412,8 @@ public class RegionCommands {
                      @ArgFlag(name = 'm', desc = "Set the include mask, non-matching blocks become air")
                          Mask mask) throws WorldEditException {
         checkCommandArgument(count >= 1, "Count must be >= 1");
+        checkCommandArgument(!(moveSelection && expandSelection),
+            TranslatableComponent.of("worldedit.stack.conflicting-selection-flags"));
 
         Mask combinedMask;
         if (ignoreAirBlocks) {
@@ -438,10 +446,59 @@ public class RegionCommands {
             } catch (RegionOperationException e) {
                 actor.printError(e.getRichMessage());
             }
+        } else if (expandSelection) {
+            selectStackedCopies(actor, world, session, region, offset, count, blockUnits);
         }
 
         actor.printInfo(TranslatableComponent.of("worldedit.stack.changed", TextComponent.of(affected)));
         return affected;
+    }
+
+    /**
+     * Replace the current selection with one that covers the original region
+     * and every stacked copy.
+     *
+     * @param actor the actor to report to
+     * @param world the world the selection belongs to
+     * @param session the session holding the selection
+     * @param region the region that was stacked
+     * @param offset the offset supplied to the command
+     * @param count the number of copies
+     * @param blockUnits whether the offset is already in block units
+     */
+    private void selectStackedCopies(Actor actor, World world, LocalSession session,
+                                     Region region, BlockVector3 offset, int count,
+                                     boolean blockUnits) {
+        final BlockVector3 step = blockUnits
+            ? offset
+            : offset.multiply(region.getMaximumPoint().subtract(region.getMinimumPoint()).add(1, 1, 1));
+        final CuboidRegion bounds = Regions.boundingBoxOfRepeatedCopies(region, step, count);
+
+        // Keep the player's selector kind, the same way //paste -s does.
+        final RegionSelector selector;
+        if (session.getRegionSelector(world) instanceof ExtendingCuboidRegionSelector) {
+            selector = new ExtendingCuboidRegionSelector(world, bounds.getMinimumPoint(), bounds.getMaximumPoint());
+        } else {
+            selector = new CuboidRegionSelector(world, bounds.getMinimumPoint(), bounds.getMaximumPoint());
+        }
+        session.setRegionSelector(world, selector);
+        selector.learnChanges();
+        selector.explainRegionAdjust(actor, session);
+
+        if (!(region instanceof CuboidRegion) || !isAxisAligned(step)) {
+            actor.printInfo(TranslatableComponent.of("worldedit.stack.expand-selection-bounds"));
+        }
+    }
+
+    /**
+     * Whether the offset moves along at most one axis, as a cuboid stack
+     * normally does.
+     *
+     * @param step the offset between consecutive copies
+     * @return true if at most one component is non-zero
+     */
+    private static boolean isAxisAligned(BlockVector3 step) {
+        return (step.x() == 0 ? 0 : 1) + (step.y() == 0 ? 0 : 1) + (step.z() == 0 ? 0 : 1) <= 1;
     }
 
     @Command(
