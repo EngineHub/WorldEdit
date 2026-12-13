@@ -54,7 +54,7 @@ public final class SpongeLoggingProblemReporter implements ProblemReporter, Auto
 
     @Override
     public void close() {
-        if (!delegate.isEmpty()) {
+        if (delegate.hasAnyProblems()) {
             LOGGER.warn("Problems were reported during {}: {}", contextSupplier.get(), delegate.getTreeReport());
         }
     }

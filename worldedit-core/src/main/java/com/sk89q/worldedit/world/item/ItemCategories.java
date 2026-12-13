@@ -126,6 +126,7 @@ public final class ItemCategories {
     public static final ItemCategory FOX_FOOD = get("minecraft:fox_food");
     public static final ItemCategory FREEZE_IMMUNE_WEARABLES = get("minecraft:freeze_immune_wearables");
     public static final ItemCategory FROG_FOOD = get("minecraft:frog_food");
+    public static final ItemCategory FROSTBITE_PREFERRED_WEAPONS = get("minecraft:frostbite_preferred_weapons");
     public static final ItemCategory FURNACE_FUEL_BOTTOM_TAKEABLE = get("minecraft:furnace_fuel_bottom_takeable");
     @Deprecated public static final ItemCategory FURNACE_MATERIALS = get("minecraft:furnace_materials");
     public static final ItemCategory FURNACE_MINECART_FUEL = get("minecraft:furnace_minecart_fuel");
@@ -147,7 +148,9 @@ public final class ItemCategories {
     public static final ItemCategory IGNORED_BY_PIGLIN_BABIES = get("minecraft:ignored_by_piglin_babies");
     public static final ItemCategory IRON_ORES = get("minecraft:iron_ores");
     public static final ItemCategory IRON_TOOL_MATERIALS = get("minecraft:iron_tool_materials");
+    public static final ItemCategory JUKEBOX_CONTAINERS = get("minecraft:jukebox_containers");
     public static final ItemCategory JUNGLE_LOGS = get("minecraft:jungle_logs");
+    public static final ItemCategory KNOCKS_BACK_PLAYERS_EVEN_WITH_ZERO_DAMAGE = get("minecraft:knocks_back_players_even_with_zero_damage");
     public static final ItemCategory LANTERNS = get("minecraft:lanterns");
     public static final ItemCategory LAPIS_ORES = get("minecraft:lapis_ores");
     public static final ItemCategory LEAVES = get("minecraft:leaves");
@@ -210,6 +213,7 @@ public final class ItemCategories {
     public static final ItemCategory SAPLINGS = get("minecraft:saplings");
     public static final ItemCategory SHEARABLE_FROM_COPPER_GOLEM = get("minecraft:shearable_from_copper_golem");
     public static final ItemCategory SHEEP_FOOD = get("minecraft:sheep_food");
+    public static final ItemCategory SHEEP_WOOL_DYES = get("minecraft:sheep_wool_dyes");
     public static final ItemCategory SHOVELS = get("minecraft:shovels");
     public static final ItemCategory SHULKER_BOXES = get("minecraft:shulker_boxes");
     public static final ItemCategory SIGNS = get("minecraft:signs");
@@ -230,6 +234,7 @@ public final class ItemCategories {
     public static final ItemCategory STRIDER_FOOD = get("minecraft:strider_food");
     public static final ItemCategory STRIDER_TEMPT_ITEMS = get("minecraft:strider_tempt_items");
     public static final ItemCategory SULFUR_CUBE_ARCHETYPE_BOUNCY = get("minecraft:sulfur_cube_archetype/bouncy");
+    public static final ItemCategory SULFUR_CUBE_ARCHETYPE_COLD = get("minecraft:sulfur_cube_archetype/cold");
     public static final ItemCategory SULFUR_CUBE_ARCHETYPE_EXPLOSIVE = get("minecraft:sulfur_cube_archetype/explosive");
     public static final ItemCategory SULFUR_CUBE_ARCHETYPE_FAST_FLAT = get("minecraft:sulfur_cube_archetype/fast_flat");
     public static final ItemCategory SULFUR_CUBE_ARCHETYPE_FAST_SLIDING = get("minecraft:sulfur_cube_archetype/fast_sliding");

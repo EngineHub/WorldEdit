@@ -232,7 +232,7 @@ public final class CoreMcWorld extends AbstractWorld {
 
     private BiomeType getBiomeInChunk(BlockVector3 position, ChunkAccess chunk) {
         return platform.getAdapter().fromNativeBiome(
-            chunk.getNoiseBiome(position.x() >> 2, position.y() >> 2, position.z() >> 2).value()
+            chunk.getBiome(position.x(), position.y(), position.z()).value()
         );
     }
 
@@ -245,7 +245,9 @@ public final class CoreMcWorld extends AbstractWorld {
         // Screw it, we know it's really mutable...
         var biomeArray = (PalettedContainer<Holder<Biome>>) chunk.getSection(chunk.getSectionIndex(position.y())).getBiomes();
         biomeArray.getAndSetUnchecked(
-            (position.x() >> 2) & 3, (position.y() >> 2) & 3, (position.z() >> 2) & 3,
+            SectionPos.sectionRelative(position.x()),
+            SectionPos.sectionRelative(position.y()),
+            SectionPos.sectionRelative(position.z()),
             getWorld().registryAccess().lookupOrThrow(Registries.BIOME)
                 .getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse(biome.id())))
         );
@@ -338,8 +340,6 @@ public final class CoreMcWorld extends AbstractWorld {
                     originalWorld.dimensionTypeRegistration(),
                     originalWorld.getChunkSource().getGenerator()
                 ),
-                originalWorld.isDebug(),
-                originalWorld.getSeed(),
                 // No spawners are needed for this world.
                 ImmutableList.of(),
                 // This controls ticking, we don't need it so set it to false.
@@ -522,11 +522,10 @@ public final class CoreMcWorld extends AbstractWorld {
             StructureStart structureStart = structure.generate(
                 structureRegistry.wrapAsHolder(structure), world.dimension(), world.registryAccess(),
                 chunkManager.getGenerator(), chunkManager.getGenerator().getBiomeSource(), climateSampler, chunkManager.randomState(),
-                world.getStructureTemplateManager(), world.getSeed(), chunkPos, 0, proxyLevel.level(),
-                _ -> true
+                world.getStructureTemplateManager(), world.getSeed(), chunkPos, world, _ -> true
             );
 
-            if (!structureStart.isValid()) {
+            if (structureStart == null) {
                 return false;
             } else {
                 BoundingBox boundingBox = structureStart.getBoundingBox();

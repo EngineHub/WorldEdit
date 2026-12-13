@@ -3,6 +3,24 @@ plugins {
     id("buildlogic.common")
 }
 
+// TODO Clean this up & move it into Crankcase
+fun RepositoryHandler.includeConfigurateFromPaperProxy() {
+    configureEach {
+        val paperProxy = this as? org.gradle.api.artifacts.repositories.MavenArtifactRepository
+        if (paperProxy?.url?.toString()?.trimEnd('/')
+            == "https://repo.enginehub.org/internal/papermc-proxy") {
+            paperProxy.mavenContent {
+                includeGroup("org.geysermc.configurate")
+            }
+        }
+    }
+}
+
+allprojects {
+    repositories.includeConfigurateFromPaperProxy()
+    buildscript.repositories.includeConfigurateFromPaperProxy()
+}
+
 val totalReport = tasks.register<JacocoReport>("jacocoTotalReport") {
     for (proj in subprojects) {
         proj.apply(plugin = "jacoco")

@@ -89,6 +89,7 @@ public final class EntityTypes {
     @Nullable public static final EntityType FISHING_BOBBER = get("minecraft:fishing_bobber");
     @Nullable public static final EntityType FOX = get("minecraft:fox");
     @Nullable public static final EntityType FROG = get("minecraft:frog");
+    @Nullable public static final EntityType FROSTBITE = get("minecraft:frostbite");
     @Nullable public static final EntityType FURNACE_MINECART = get("minecraft:furnace_minecart");
     @Nullable public static final EntityType GHAST = get("minecraft:ghast");
     @Nullable public static final EntityType GIANT = get("minecraft:giant");
@@ -101,6 +102,7 @@ public final class EntityTypes {
     @Nullable public static final EntityType HOPPER_MINECART = get("minecraft:hopper_minecart");
     @Nullable public static final EntityType HORSE = get("minecraft:horse");
     @Nullable public static final EntityType HUSK = get("minecraft:husk");
+    @Nullable public static final EntityType ICE_BALL = get("minecraft:ice_ball");
     @Nullable public static final EntityType ILLUSIONER = get("minecraft:illusioner");
     @Nullable public static final EntityType INTERACTION = get("minecraft:interaction");
     @Nullable public static final EntityType IRON_GOLEM = get("minecraft:iron_golem");

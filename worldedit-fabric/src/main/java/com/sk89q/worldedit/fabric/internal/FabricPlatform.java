@@ -20,14 +20,20 @@
 package com.sk89q.worldedit.fabric.internal;
 
 import com.sk89q.worldedit.coremc.internal.CoreMcPlatform;
+import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.fabric.FabricAdapter;
 import com.sk89q.worldedit.util.lifecycle.Lifecycled;
 import com.sk89q.worldedit.util.lifecycle.SimpleLifecycled;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.enginehub.worldeditcui.protocol.CUIPacket;
+
+import java.util.function.Predicate;
 
 class FabricPlatform extends CoreMcPlatform {
 
@@ -45,6 +51,23 @@ class FabricPlatform extends CoreMcPlatform {
     @Override
     public FabricAdapter getAdapter() {
         return FabricAdapter.get();
+    }
+
+    @Override
+    protected Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
+        // Use `true` as the fallback to allow WorldEdit commands to run without confirmation from text components.
+        return PermissionPredicates.custom(context -> {
+            if (context.get(PermissionContext.ENTITY) instanceof ServerPlayer player) {
+                return requirement.test(getAdapter().fromNativePlayer(player));
+            }
+            CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+            if (source != null) {
+                return requirement.test(getAdapter().adaptCommandSource(source));
+            }
+            // Contexts with no sender, like the one used to compile datapack functions, are allowed because later when
+            // the command runs it checks the actual sender. Players we can't look up, like offline ones, are denied.
+            return context.type() != PermissionContext.Type.PLAYER;
+        }, true);
     }
 
     @Override

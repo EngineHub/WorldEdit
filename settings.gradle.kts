@@ -68,11 +68,15 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("org.enginehub.crankcase.repo-reconfiguration") version "0.1.0"
 }
+
 dependencyResolutionManagement {
     repositories {
         maven {
             name = "PaperMC"
             url = uri("https://repo.papermc.io/repository/maven-public/")
+            mavenContent {
+                includeGroup("org.geysermc.configurate")
+            }
         }
         maven {
             name = "EngineHub (Non-Mirrored)"
@@ -120,7 +124,7 @@ includeBuild("build-logic")
 
 include("worldedit-libs")
 
-listOf("1.21.4", "1.21.5", "1.21.6", "1.21.9", "1.21.11", "26.1", "26.2", "26.3").forEach {
+listOf("1.21.4", "1.21.5", "1.21.6", "1.21.9", "1.21.11", "26.1", "26.2", "26.3", "26.4").forEach {
     include("worldedit-bukkit:adapters:adapter-$it")
 }
 
