@@ -164,4 +164,10 @@ public final class Constants {
      * The DataVersion for Minecraft 26.4.
      */
     public static final int DATA_VERSION_MC_26_4 = 5136;
+
+    // TODO Ensure this is correct once it releases
+    /**
+     * The DataVersion for Minecraft 26.4.1.
+     */
+    public static final int DATA_VERSION_MC_26_4_1 = 5138;
 }

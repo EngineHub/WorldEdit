@@ -1,3 +1,11 @@
+7.4.7
+- Update to Minecraft 26.4
+- Improved handling of quotes and escapes in command handling to resolve some edge cases
+- Fixed the VALIDATION side effect not working correctly under "FAST" reorder mode.
+- Fixed mask command suggestions not suggesting after the first block
+- Made async command thread a daemon to resolve rare shutdown issues on specific hardware/software configurations
+- [Bukkit] Improved error messages when features are not available due to non-Paper platforms
+
 7.4.6
 - Update to Minecraft 26.3
 - Improve parsing of complex NBT in certain situations
