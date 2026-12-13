@@ -64,7 +64,6 @@ import org.enginehub.linbus.tree.LinTagType;
 
 import java.time.ZoneId;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
@@ -1059,8 +1058,11 @@ public class LocalSession {
         checkNotNull(text);
 
         String[] split = text.split("\\|", 0);
-        List<String> args = split.length > 1 ? new ArrayList<>(Arrays.asList(Arrays.copyOfRange(split, 1, split.length))) : List.of();
+        if (split.length == 0) {
+            return;
+        }
 
+        List<String> args = split.length > 1 ? Arrays.asList(Arrays.copyOfRange(split, 1, split.length)) : List.of();
         handleCUIInitializationMessage(split[0], args, actor);
     }
 
