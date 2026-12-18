@@ -2,7 +2,7 @@
 neogradle-userdev = { id = "net.neoforged.gradle.userdev", version.ref = "neogradle" }
 sponge-spongegradle = "org.spongepowered.gradle.plugin:2.3.0"
 sponge-vanillagradle = { id = "org.spongepowered.gradle.vanilla", version.ref = "sponge-vanillagradle" }
-fabric-loom = "net.fabricmc.fabric-loom:1.19.7"
+fabric-loom = "net.fabricmc.fabric-loom:1.20.2"
 
 [versions]
 primaryJavaRelease = "25"
@@ -17,10 +17,10 @@ errorprone = "2.48.0"
 
 crankcase = "0.1.3"
 
-fabric-api = "0.169.2+26.4"
+fabric-api = "0.169.5+26.4.1"
 
 neogradle = "7.1.39"
-neoforge-minecraft = "26.4"
+neoforge-minecraft = "26.4.1"
 
 sponge-minecraft = "26.4"
 # https://repo.spongepowered.org/service/rest/repository/browse/maven-public/org/spongepowered/spongeapi/
@@ -36,7 +36,7 @@ minimumTinyRemapper = "0.8.11"
 
 # https://repo.enginehub.org/language-files/com/sk89q/worldedit/worldedit-lang/
 lang-worldeditBase = "7.4.7"
-lang-version = "2367"
+lang-version = "2400"
 
 [libraries]
 neogradle-neoform = { module = "net.neoforged.gradle:neoform", version.ref = "neogradle" }
@@ -102,11 +102,11 @@ rhino = "org.mozilla:rhino-runtime:1.7.13"
 jchronic = "com.sk89q:jchronic:0.2.4a"
 jlibnoise = "com.sk89q.lib:jlibnoise:1.0.0"
 
-fabric-minecraft = "com.mojang:minecraft:26.4"
+fabric-minecraft = "com.mojang:minecraft:26.4.1"
 fabric-loader = "net.fabricmc:fabric-loader:0.20.1"
 fabric-permissions-api = "me.lucko:fabric-permissions-api:0.7.2"
 
-neoforge = "net.neoforged:neoforge:26.4.0.0-beta"
+neoforge = "net.neoforged:neoforge:26.4.1.0-beta"
 
 # Mojang-provided libraries, validated by `:worldedit-fabric:verifyMinecraftLibraries`
 guava = "com.google.guava:guava:33.8.0-jre"
