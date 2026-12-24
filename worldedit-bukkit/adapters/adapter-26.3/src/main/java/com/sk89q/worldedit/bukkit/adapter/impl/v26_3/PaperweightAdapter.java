@@ -732,7 +732,7 @@ public final class PaperweightAdapter implements BukkitImplAdapter {
         if (asCraftMirror != null) {
             // Probably Spigot
             try {
-                return (org.bukkit.inventory.ItemStack) asCraftMirror.invokeExact(stack);
+                return (org.bukkit.inventory.ItemStack) asCraftMirror.invoke(stack);
             } catch (Throwable e) {
                 throw new IllegalStateException("Failed to invoke CraftItemStack.asCraftMirror", e);
             }
