@@ -106,7 +106,7 @@ fabric-minecraft = "com.mojang:minecraft:26.4.1"
 fabric-loader = "net.fabricmc:fabric-loader:0.20.1"
 fabric-permissions-api = "me.lucko:fabric-permissions-api:0.7.2"
 
-neoforge = "net.neoforged:neoforge:26.4.1.0-beta"
+neoforge = "net.neoforged:neoforge:26.4.1.7-beta"
 
 # Mojang-provided libraries, validated by `:worldedit-fabric:verifyMinecraftLibraries`
 guava = "com.google.guava:guava:33.8.0-jre"
