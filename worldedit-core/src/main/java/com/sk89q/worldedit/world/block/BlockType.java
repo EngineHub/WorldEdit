@@ -19,56 +19,31 @@
 
 package com.sk89q.worldedit.world.block;
 
-import com.google.common.collect.ImmutableList;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.extension.platform.Capability;
-import com.sk89q.worldedit.registry.Keyed;
 import com.sk89q.worldedit.registry.NamespacedRegistry;
+import com.sk89q.worldedit.registry.state.AbstractPropertyType;
 import com.sk89q.worldedit.registry.state.Property;
+import com.sk89q.worldedit.registry.state.PropertyStateList;
 import com.sk89q.worldedit.util.concurrency.LazyReference;
 import com.sk89q.worldedit.util.formatting.text.Component;
 import com.sk89q.worldedit.world.item.ItemType;
 import com.sk89q.worldedit.world.item.ItemTypes;
 import com.sk89q.worldedit.world.registry.BlockMaterial;
 import com.sk89q.worldedit.world.registry.LegacyMapper;
-import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 
-import static com.google.common.base.Preconditions.checkArgument;
-
-public class BlockType implements Keyed {
+public class BlockType extends AbstractPropertyType<BlockState> {
 
     public static final NamespacedRegistry<BlockType> REGISTRY = new NamespacedRegistry<>("block type", "block_type", "minecraft", true);
 
-    private static Map<String, ? extends Property<?>> computeProperties(BlockType self) {
-        Map<String, ? extends Property<?>> propertiesMap = WorldEdit.getInstance().getPlatformManager()
-            .queryCapability(Capability.GAME_HOOKS).getRegistries().getBlockRegistry().getProperties(self);
-        String[] propertyNames = propertiesMap.keySet().toArray(new String[0]);
-        Arrays.sort(propertyNames);
-        Object[] properties = new Object[propertyNames.length];
-        for (int i = 0; i < propertyNames.length; i++) {
-            properties[i] = propertiesMap.get(propertyNames[i]);
-        }
-        return Object2ObjectMaps.unmodifiable(new Object2ObjectArrayMap<>(propertyNames, properties));
-    }
-
-    private final String id;
-    private final LazyReference<BlockState> defaultState;
+    private final Function<BlockState, BlockState> applyDefaultValues;
     @SuppressWarnings("this-escape")
     private final LazyReference<FuzzyBlockState> emptyFuzzy
         = LazyReference.from(() -> new FuzzyBlockState(this));
-    @SuppressWarnings("this-escape")
-    private final LazyReference<Map<String, ? extends Property<?>>> properties
-        = LazyReference.from(() -> computeProperties(this));
-    @SuppressWarnings("this-escape")
-    private final LazyReference<BlockTypeStateList> internalStateList =
-        LazyReference.from(() -> BlockTypeStateList.createFor(this));
     @SuppressWarnings("this-escape")
     private final LazyReference<BlockMaterial> blockMaterial
         = LazyReference.from(() -> WorldEdit.getInstance().getPlatformManager()
@@ -82,36 +57,30 @@ public class BlockType implements Keyed {
         this(id, null);
     }
 
-    @SuppressWarnings("this-escape")
     public BlockType(String id, Function<BlockState, BlockState> applyDefaultValues) {
-        // If it has no namespace, assume minecraft.
-        if (!id.contains(":")) {
-            id = "minecraft:" + id;
-        }
-        this.id = id;
-        this.defaultState = LazyReference.from(() -> computeDefaultState(applyDefaultValues));
+        super(id);
+        this.applyDefaultValues = applyDefaultValues;
     }
 
-    BlockTypeStateList getInternalStateList() {
-        return internalStateList.getValue();
-    }
-
-    private BlockState computeDefaultState(Function<BlockState, BlockState> applyDefaultValues) {
-        BlockState state = getInternalStateList().getFirst();
-        if (applyDefaultValues != null) {
-            state = applyDefaultValues.apply(state);
-        }
-        return state;
-    }
-
-    /**
-     * Gets the ID of this block.
-     *
-     * @return The id
-     */
     @Override
-    public String id() {
-        return this.id;
+    protected Map<String, ? extends Property<?>> getRegisteredProperties() {
+        return WorldEdit.getInstance().getPlatformManager()
+            .queryCapability(Capability.GAME_HOOKS).getRegistries().getBlockRegistry().getProperties(this);
+    }
+
+    @Override
+    protected BlockState createState(Map<Property<?>, Object> values, int stateListIndex) {
+        return new BlockState(this, values, stateListIndex);
+    }
+
+    @Override
+    protected BlockState computeDefaultState(BlockState firstState) {
+        return applyDefaultValues == null ? firstState : applyDefaultValues.apply(firstState);
+    }
+
+    @Override
+    protected PropertyStateList<BlockState> getInternalStateList() {
+        return super.getInternalStateList();
     }
 
     public Component getRichName() {
@@ -119,69 +88,8 @@ public class BlockType implements Keyed {
             .getRegistries().getBlockRegistry().getRichName(this);
     }
 
-    /**
-     * Gets the properties of this BlockType in a {@code key->property} mapping.
-     *
-     * @return The properties map
-     */
-    public Map<String, ? extends Property<?>> getPropertyMap() {
-        return properties.getValue();
-    }
-
-    /**
-     * Gets the properties of this BlockType.
-     *
-     * @return the properties
-     */
-    public List<? extends Property<?>> getProperties() {
-        return ImmutableList.copyOf(this.getPropertyMap().values());
-    }
-
-    /**
-     * Gets a property by name.
-     *
-     * @param name The name
-     * @return The property
-     */
-    public <V> Property<V> getProperty(String name) {
-        // Assume it works, CCE later at runtime if not.
-        @SuppressWarnings("unchecked")
-        Property<V> property = (Property<V>) getPropertyMap().get(name);
-        checkArgument(property != null, "%s has no property named %s", this, name);
-        return property;
-    }
-
-    /**
-     * Gets the default state of this block type.
-     *
-     * @return The default state
-     */
-    public BlockState getDefaultState() {
-        return defaultState.getValue();
-    }
-
     public FuzzyBlockState getFuzzyMatcher() {
         return emptyFuzzy.getValue();
-    }
-
-    /**
-     * Gets a list of all possible states for this BlockType.
-     *
-     * @return All possible states
-     */
-    public List<BlockState> getAllStates() {
-        return getInternalStateList();
-    }
-
-    /**
-     * Gets a state of this BlockType with the given properties.
-     *
-     * @return The state, if it exists
-     */
-    public BlockState getState(Map<Property<?>, Object> key) {
-        BlockTypeStateList map = getInternalStateList();
-        int index = map.calculateIndex(key);
-        return map.get(index);
     }
 
     /**
@@ -200,7 +108,7 @@ public class BlockType implements Keyed {
      */
     @Nullable
     public ItemType getItemType() {
-        return ItemTypes.get(this.id);
+        return ItemTypes.get(id());
     }
 
     /**
@@ -248,17 +156,12 @@ public class BlockType implements Keyed {
     }
 
     @Override
-    public String toString() {
-        return id();
-    }
-
-    @Override
     public int hashCode() {
-        return this.id.hashCode();
+        return id().hashCode();
     }
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof BlockType blockType && this.id.equals(blockType.id);
+        return obj instanceof BlockType blockType && id().equals(blockType.id());
     }
 }

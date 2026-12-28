@@ -17,25 +17,38 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.sk89q.worldedit.world.fluid;
-
-import com.sk89q.worldedit.registry.state.Property;
-import it.unimi.dsi.fastutil.objects.AbstractObjectList;
+package com.sk89q.worldedit.registry.state;
 
 import java.util.Map;
 
 /**
- * A specialized list for looking up canonical fluid states from a fluid type.
+ * A state composed of properties and values.
+ *
+ * @param <S> the state implementation
  */
-abstract class FluidTypeStateList extends AbstractObjectList<FluidState> {
-    static FluidTypeStateList createFor(FluidType fluidType) {
-        if (fluidType.getProperties().isEmpty()) {
-            return new SingletonFluidTypeStateList(fluidType);
-        }
-        return new DefaultFluidTypeStateList(fluidType);
-    }
+public interface PropertyState<S extends PropertyState<S>> {
 
-    abstract int calculateIndex(Map<Property<?>, ?> state);
+    /**
+     * Returns a state with the given property and value applied.
+     *
+     * @param property the property
+     * @param value the value
+     * @return the modified state, or this state if it could not be applied
+     */
+    <V> S with(Property<V> property, V value);
 
-    abstract int updateIndexOrInvalid(int currentIndex, Property<?> property, Object oldValue, Object newValue);
+    /**
+     * Gets the value for a property.
+     *
+     * @param property the property
+     * @return the value
+     */
+    <V> V getState(Property<V> property);
+
+    /**
+     * Gets an immutable map of the state properties.
+     *
+     * @return the properties
+     */
+    Map<Property<?>, Object> getStates();
 }

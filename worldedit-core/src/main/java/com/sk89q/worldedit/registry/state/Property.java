@@ -23,7 +23,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 /**
- * Describes a state property of a block.
+ * Describes a state property of a block or fluid.
  *
  * <p>Example states include "variant" (indicating material or type) and
  * "facing" (indicating orientation).</p>
@@ -38,33 +38,11 @@ public interface Property<T> {
     String name();
 
     /**
-     * Returns the name of this state.
-     *
-     * @return The state name
-     * @deprecated Use {@link #name()} instead.
-     */
-    @Deprecated
-    default String getName() {
-        return name();
-    }
-
-    /**
      * Returns a list of available values for this state.
      *
      * @return the list of state values
      */
     List<T> values();
-
-    /**
-     * Return a list of available values for this state.
-     *
-     * @return the list of state values
-     * @deprecated Use {@link #values()} instead.
-     */
-    @Deprecated
-    default List<T> getValues() {
-        return values();
-    }
 
     /**
      * Gets the value for the given string, or null.

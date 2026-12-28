@@ -24,15 +24,14 @@ import com.sk89q.worldedit.function.pattern.Pattern;
 import com.sk89q.worldedit.internal.util.DeprecationUtil;
 import com.sk89q.worldedit.internal.util.NonAbstractForCompatibility;
 import com.sk89q.worldedit.math.BlockVector3;
-import com.sk89q.worldedit.registry.state.Property;
+import com.sk89q.worldedit.registry.state.PropertyState;
 import com.sk89q.worldedit.util.concurrency.LazyReference;
 import org.enginehub.linbus.tree.LinCompoundTag;
 
 import java.util.Locale;
-import java.util.Map;
 import java.util.stream.Collectors;
 
-public interface BlockStateHolder<B extends BlockStateHolder<B>> extends Pattern {
+public interface BlockStateHolder<B extends BlockStateHolder<B>> extends Pattern, PropertyState<B> {
 
     /**
      * Get the block type.
@@ -40,30 +39,6 @@ public interface BlockStateHolder<B extends BlockStateHolder<B>> extends Pattern
      * @return The type
      */
     BlockType getBlockType();
-
-    /**
-     * Returns a BlockState with the given state and value applied.
-     *
-     * @param property The state
-     * @param value The value
-     * @return The modified state, or same if could not be applied
-     */
-    <V> B with(Property<V> property, V value);
-
-    /**
-     * Gets the value for the given state.
-     *
-     * @param property The state
-     * @return The value
-     */
-    <V> V getState(Property<V> property);
-
-    /**
-     * Gets an immutable collection of the states.
-     *
-     * @return The states
-     */
-    Map<Property<?>, Object> getStates();
 
     /**
      * Checks if the type is the same, and if the matched states are the same.

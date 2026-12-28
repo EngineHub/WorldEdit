@@ -19,12 +19,12 @@
 
 package com.sk89q.worldedit.world.fluid;
 
+import com.sk89q.worldedit.registry.state.AbstractPropertyState;
 import com.sk89q.worldedit.registry.state.Property;
+import com.sk89q.worldedit.registry.state.PropertyStateList;
 
 import java.util.Map;
 import java.util.Objects;
-
-import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * The fluid supplied by a block state.
@@ -33,16 +33,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * allows blocks such as kelp and waterlogged blocks to supply fluid without
  * being fluid blocks themselves.</p>
  */
-public class FluidState {
-
-    private final FluidType type;
-    private final Map<Property<?>, Object> values;
-    private final int stateListIndex;
+public class FluidState extends AbstractPropertyState<FluidType, FluidState> {
 
     protected FluidState(FluidType type, Map<Property<?>, Object> values, int stateListIndex) {
-        this.type = checkNotNull(type);
-        this.values = values;
-        this.stateListIndex = stateListIndex;
+        super(type, values, stateListIndex);
     }
 
     /**
@@ -51,7 +45,7 @@ public class FluidState {
      * @return the fluid type
      */
     public FluidType getType() {
-        return type;
+        return getPropertyType();
     }
 
     /**
@@ -60,26 +54,12 @@ public class FluidState {
      * @return whether this state is empty
      */
     public boolean isEmpty() {
-        return type == FluidTypes.EMPTY;
+        return getType() == FluidTypes.EMPTY;
     }
 
-    public <V> FluidState with(Property<V> property, V value) {
-        Object currentValue = values.get(property);
-        if (Objects.equals(currentValue, value)) {
-            return this;
-        }
-        int newIndex = type.getInternalStateList().updateIndexOrInvalid(
-            stateListIndex, property, currentValue, value);
-        return newIndex == -1 ? this : type.getInternalStateList().get(newIndex);
-    }
-
-    @SuppressWarnings("unchecked")
-    public <V> V getState(Property<V> property) {
-        return (V) values.get(property);
-    }
-
-    public Map<Property<?>, Object> getStates() {
-        return values;
+    @Override
+    protected PropertyStateList<FluidState> getStateList() {
+        return getType().getInternalStateList();
     }
 
     @Override
@@ -87,12 +67,13 @@ public class FluidState {
         if (!(obj instanceof FluidState fluidState)) {
             return false;
         }
-        return type.equals(fluidState.type) && values.equals(fluidState.values);
+        return getType().equals(fluidState.getType())
+            && getStates().equals(fluidState.getStates());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(type, values);
+        return Objects.hash(getType(), getStates());
     }
 
 }
