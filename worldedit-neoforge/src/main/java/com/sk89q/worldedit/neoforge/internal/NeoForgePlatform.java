@@ -36,10 +36,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.server.permission.handler.NeoPermissionProviderCheck;
 import org.enginehub.worldeditcui.protocol.CUIPacket;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 
 class NeoForgePlatform extends CoreMcPlatform {
 
@@ -64,10 +64,22 @@ class NeoForgePlatform extends CoreMcPlatform {
     }
 
     @Override
-    @Nullable
     protected Predicate<CommandSourceStack> createCommandRequirement(Predicate<Actor> requirement) {
-        // TODO: Re-add once NeoForge provides API for command permissions.
-        return null;
+        return new NeoPermissionProviderCheck<>(context -> {
+            ServerPlayer player = context.player();
+            if (player != null) {
+                return requirement.test(getAdapter().fromNativePlayer(player));
+            }
+            if (context instanceof CommandSourceStack source) {
+                if (source.isPlayer()) {
+                    // This shouldn't ever happen, but may as well handle it.
+                    return requirement.test(getAdapter().fromNativePlayer(player));
+                }
+                return requirement.test(getAdapter().adaptCommandSource(source));
+            }
+            // This can happen for some more niche sources like function compilation.
+            return true;
+        });
     }
 
     @Override

@@ -76,7 +76,7 @@ public final class CoreMcCommandWrapper {
             }
             WorldEdit.getInstance().getEventBus().post(new CommandEvent(
                 platform.getAdapter().adaptCommandSource(ctx.getSource()),
-                "/" + ctx.getInput()
+                "/" + ctx.getInput().substring(ctx.getRange().getStart(), ctx.getRange().getEnd())
             ));
             return 0;
         };
