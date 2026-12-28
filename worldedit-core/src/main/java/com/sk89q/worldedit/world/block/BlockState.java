@@ -22,7 +22,9 @@ package com.sk89q.worldedit.world.block;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.extension.platform.Capability;
 import com.sk89q.worldedit.internal.block.BlockStateIdAccess;
+import com.sk89q.worldedit.registry.state.AbstractPropertyState;
 import com.sk89q.worldedit.registry.state.Property;
+import com.sk89q.worldedit.registry.state.PropertyStateList;
 import com.sk89q.worldedit.util.concurrency.LazyReference;
 import com.sk89q.worldedit.world.fluid.FluidState;
 import com.sk89q.worldedit.world.registry.BlockMaterial;
@@ -36,8 +38,7 @@ import java.util.Set;
 /**
  * An immutable class that represents the state a block can be in.
  */
-@SuppressWarnings("unchecked")
-public class BlockState implements BlockStateHolder<BlockState> {
+public class BlockState extends AbstractPropertyState<BlockType, BlockState> implements BlockStateHolder<BlockState> {
 
     static {
         BlockStateIdAccess.setBlockStateInternalId(new BlockStateIdAccess.BlockStateInternalId() {
@@ -53,10 +54,6 @@ public class BlockState implements BlockStateHolder<BlockState> {
         });
     }
 
-    private final BlockType blockType;
-    private final Map<Property<?>, Object> values;
-    private final int stateListIndex;
-
     private final BaseBlock emptyBaseBlock;
     private final LazyReference<String> lazyStringRepresentation;
     private final LazyReference<FluidState> fluidState = LazyReference.from(() -> WorldEdit.getInstance()
@@ -69,16 +66,14 @@ public class BlockState implements BlockStateHolder<BlockState> {
     private volatile int internalId = BlockStateIdAccess.invalidId();
 
     BlockState(BlockType blockType, Map<Property<?>, Object> values, int stateListIndex) {
-        this.blockType = blockType;
-        this.values = values;
-        this.stateListIndex = stateListIndex;
+        super(blockType, values, stateListIndex);
         this.emptyBaseBlock = new BaseBlock(this);
         this.lazyStringRepresentation = LazyReference.from(BlockStateHolder.super::getAsString);
     }
 
     @Override
     public BlockType getBlockType() {
-        return this.blockType;
+        return getPropertyType();
     }
 
     public BlockMaterial getMaterial() {
@@ -87,32 +82,8 @@ public class BlockState implements BlockStateHolder<BlockState> {
     }
 
     @Override
-    public <V> BlockState with(final Property<V> property, final V value) {
-        if (this.stateListIndex == -1) {
-            return this;
-        }
-        Object currentValue = this.values.get(property);
-        if (Objects.equals(currentValue, value)) {
-            return this;
-        }
-
-        int newIndex = blockType.getInternalStateList().updateIndexOrInvalid(
-            this.stateListIndex, property, currentValue, value
-        );
-        if (newIndex == -1) {
-            return this;
-        }
-        return blockType.getInternalStateList().get(newIndex);
-    }
-
-    @Override
-    public <V> V getState(final Property<V> property) {
-        return (V) this.values.get(property);
-    }
-
-    @Override
-    public Map<Property<?>, Object> getStates() {
-        return this.values;
+    protected PropertyStateList<BlockState> getStateList() {
+        return getBlockType().getInternalStateList();
     }
 
     /**
@@ -133,7 +104,7 @@ public class BlockState implements BlockStateHolder<BlockState> {
             // Added a reference equality check for speediness
             return true;
         }
-        if (!blockType.equals(o.getBlockType())) {
+        if (!getBlockType().equals(o.getBlockType())) {
             return false;
         }
 
@@ -143,13 +114,13 @@ public class BlockState implements BlockStateHolder<BlockState> {
                 differingProperties.add(state);
             }
         }
-        for (Property<?> property : values.keySet()) {
+        for (Property<?> property : getStates().keySet()) {
             if (o.getState(property) == null) {
                 differingProperties.add(property);
             }
         }
 
-        for (Property<?> property : values.keySet()) {
+        for (Property<?> property : getStates().keySet()) {
             if (differingProperties.contains(property)) {
                 continue;
             }
@@ -203,7 +174,7 @@ public class BlockState implements BlockStateHolder<BlockState> {
     @Override
     public int hashCode() {
         if (hashCodeCache == null) {
-            hashCodeCache = Objects.hash(blockType, values);
+            hashCodeCache = Objects.hash(getBlockType(), getStates());
         }
         return hashCodeCache;
     }
