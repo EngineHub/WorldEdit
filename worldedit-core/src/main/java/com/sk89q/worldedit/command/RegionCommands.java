@@ -469,10 +469,10 @@ public class RegionCommands {
     private void selectStackedCopies(Actor actor, World world, LocalSession session,
                                      Region region, BlockVector3 offset, int count,
                                      boolean blockUnits) {
-        final BlockVector3 step = blockUnits
+        final BlockVector3 offset = blockUnits
             ? offset
             : offset.multiply(region.getMaximumPoint().subtract(region.getMinimumPoint()).add(1, 1, 1));
-        final CuboidRegion bounds = Regions.boundingBoxOfRepeatedCopies(region, step, count);
+        final CuboidRegion bounds = Regions.boundingBoxOfCopies(region, offset, count);
 
         // Keep the player's selector kind, the same way //paste -s does.
         final RegionSelector selector;
@@ -485,7 +485,7 @@ public class RegionCommands {
         selector.learnChanges();
         selector.explainRegionAdjust(actor, session);
 
-        if (!(region instanceof CuboidRegion) || !isAxisAligned(step)) {
+        if (!(region instanceof CuboidRegion) || !isAxisAligned(offset)) {
             actor.printInfo(TranslatableComponent.of("worldedit.stack.expand-selection-bounds"));
         }
     }
@@ -494,11 +494,11 @@ public class RegionCommands {
      * Whether the offset moves along at most one axis, as a cuboid stack
      * normally does.
      *
-     * @param step the offset between consecutive copies
+     * @param offset the offset between consecutive copies
      * @return true if at most one component is non-zero
      */
-    private static boolean isAxisAligned(BlockVector3 step) {
-        return (step.x() == 0 ? 0 : 1) + (step.y() == 0 ? 0 : 1) + (step.z() == 0 ? 0 : 1) <= 1;
+    private static boolean isAxisAligned(BlockVector3 offset) {
+        return (offset.x() == 0 ? 0 : 1) + (offset.y() == 0 ? 0 : 1) + (offset.z() == 0 ? 0 : 1) <= 1;
     }
 
     @Command(

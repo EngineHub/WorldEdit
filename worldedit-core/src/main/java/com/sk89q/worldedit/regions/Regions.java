@@ -92,23 +92,21 @@ public final class Regions {
     }
 
     /**
-     * Get the bounding box of a region and every copy of it shifted by
-     * {@code step} repeatedly, for the original plus {@code count} copies.
+     * Return the smallest cuboid containing a region and all of its translated copies.
      *
-     * <p>This mirrors how a repeated copy places each copy at the source's own
-     * position plus {@code step * i} for {@code i} in {@code [1, count]}. The
-     * result is always an axis-aligned cuboid, so a region that is not one, or
-     * a step along more than one axis, widens to the enclosing cuboid.</p>
+     * <p>The copy at index {@code i} is translated by {@code offset * i}, where
+     * {@code i} ranges from 0 through {@code count}. Non-cuboid regions and
+     * translations along multiple axes are enclosed by the resulting cuboid.</p>
      *
      * @param region the repeated region
-     * @param step the offset between consecutive copies, in block units
+     * @param offset the translation between consecutive copies, in block units
      * @param count the number of copies after the original
      * @return the bounding box covering the original and every copy
      */
-    public static CuboidRegion boundingBoxOfRepeatedCopies(Region region, BlockVector3 step, int count) {
+    public static CuboidRegion boundingBoxOfCopies(Region region, BlockVector3 offset, int count) {
         final BlockVector3 min = region.getMinimumPoint();
         final BlockVector3 max = region.getMaximumPoint();
-        final BlockVector3 maxShift = step.multiply(count);
+        final BlockVector3 maxShift = offset.multiply(count);
         return new CuboidRegion(
             min.getMinimum(min.add(maxShift)),
             max.getMaximum(max.add(maxShift))

@@ -33,7 +33,7 @@ class RegionsRepeatedCopiesTest {
 
     @Test
     void forwardStackCoversOriginalAndCopies() {
-        CuboidRegion bounds = Regions.boundingBoxOfRepeatedCopies(CUBE, BlockVector3.at(3, 0, 0), 3);
+        CuboidRegion bounds = Regions.boundingBoxOfCopies(CUBE, BlockVector3.at(3, 0, 0), 3);
 
         assertEquals(BlockVector3.at(0, 0, 0), bounds.getMinimumPoint());
         assertEquals(BlockVector3.at(11, 2, 2), bounds.getMaximumPoint());
@@ -41,7 +41,7 @@ class RegionsRepeatedCopiesTest {
 
     @Test
     void negativeStackMovesTheMinimumCorner() {
-        CuboidRegion bounds = Regions.boundingBoxOfRepeatedCopies(CUBE, BlockVector3.at(0, -3, 0), 2);
+        CuboidRegion bounds = Regions.boundingBoxOfCopies(CUBE, BlockVector3.at(0, -3, 0), 2);
 
         assertEquals(BlockVector3.at(0, -6, 0), bounds.getMinimumPoint());
         assertEquals(BlockVector3.at(2, 2, 2), bounds.getMaximumPoint());
@@ -49,7 +49,7 @@ class RegionsRepeatedCopiesTest {
 
     @Test
     void diagonalStackWidensBothAxes() {
-        CuboidRegion bounds = Regions.boundingBoxOfRepeatedCopies(CUBE, BlockVector3.at(3, 0, 3), 1);
+        CuboidRegion bounds = Regions.boundingBoxOfCopies(CUBE, BlockVector3.at(3, 0, 3), 1);
 
         assertEquals(BlockVector3.at(0, 0, 0), bounds.getMinimumPoint());
         assertEquals(BlockVector3.at(5, 2, 5), bounds.getMaximumPoint());
@@ -57,7 +57,7 @@ class RegionsRepeatedCopiesTest {
 
     @Test
     void zeroCopiesLeavesTheRegionAlone() {
-        CuboidRegion bounds = Regions.boundingBoxOfRepeatedCopies(CUBE, BlockVector3.at(3, 0, 0), 0);
+        CuboidRegion bounds = Regions.boundingBoxOfCopies(CUBE, BlockVector3.at(3, 0, 0), 0);
 
         assertEquals(CUBE.getMinimumPoint(), bounds.getMinimumPoint());
         assertEquals(CUBE.getMaximumPoint(), bounds.getMaximumPoint());
@@ -66,11 +66,11 @@ class RegionsRepeatedCopiesTest {
     @Test
     void coversEveryIntermediateCopy() {
         final int count = 4;
-        final BlockVector3 step = BlockVector3.at(3, 0, 0);
-        CuboidRegion bounds = Regions.boundingBoxOfRepeatedCopies(CUBE, step, count);
+        final BlockVector3 offset = BlockVector3.at(3, 0, 0);
+        CuboidRegion bounds = Regions.boundingBoxOfCopies(CUBE, offset, count);
 
         for (int copy = 0; copy <= count; copy++) {
-            BlockVector3 shift = step.multiply(copy);
+            BlockVector3 shift = offset.multiply(copy);
             assertTrue(bounds.contains(CUBE.getMinimumPoint().add(shift)));
             assertTrue(bounds.contains(CUBE.getMaximumPoint().add(shift)));
         }
