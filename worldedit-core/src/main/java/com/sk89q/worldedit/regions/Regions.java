@@ -19,6 +19,8 @@
 
 package com.sk89q.worldedit.regions;
 
+import com.sk89q.worldedit.math.BlockVector3;
+
 /**
  * Utility methods relating to {@link Region}s.
  */
@@ -87,6 +89,28 @@ public final class Regions {
         } else {
             return CuboidRegion.makeCuboid(region);
         }
+    }
+
+    /**
+     * Return the smallest cuboid containing a region and all of its translated copies.
+     *
+     * <p>The copy at index {@code i} is translated by {@code offset * i}, where
+     * {@code i} ranges from 0 through {@code count}. Non-cuboid regions and
+     * translations along multiple axes are enclosed by the resulting cuboid.</p>
+     *
+     * @param region the repeated region
+     * @param offset the translation between consecutive copies, in block units
+     * @param count the number of copies after the original
+     * @return the bounding box covering the original and every copy
+     */
+    public static CuboidRegion boundingBoxOfCopies(Region region, BlockVector3 offset, int count) {
+        final BlockVector3 min = region.getMinimumPoint();
+        final BlockVector3 max = region.getMaximumPoint();
+        final BlockVector3 maxShift = offset.multiply(count);
+        return new CuboidRegion(
+            min.getMinimum(min.add(maxShift)),
+            max.getMaximum(max.add(maxShift))
+        );
     }
 
 }
