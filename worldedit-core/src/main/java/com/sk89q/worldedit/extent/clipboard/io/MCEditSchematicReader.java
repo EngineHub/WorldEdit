@@ -25,7 +25,7 @@ import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.entity.BaseEntity;
 import com.sk89q.worldedit.extension.platform.Capability;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 import com.sk89q.worldedit.extent.clipboard.io.legacycompat.BannerBlockCompatibilityHandler;
 import com.sk89q.worldedit.extent.clipboard.io.legacycompat.BedBlockCompatibilityHandler;
 import com.sk89q.worldedit.extent.clipboard.io.legacycompat.EntityNBTCompatibilityHandler;
@@ -112,7 +112,7 @@ public class MCEditSchematicReader implements ClipboardReader {
     }
 
     @Override
-    public Clipboard read() throws IOException {
+    public Schematic read() throws IOException {
         var root = LinRootEntry.readFrom(rootStream);
         // Schematic tag
         if (!root.name().equals("Schematic")) {
@@ -293,7 +293,7 @@ public class MCEditSchematicReader implements ClipboardReader {
             }
         }
 
-        return clipboard;
+        return new Schematic(clipboard);
     }
 
     private String convertEntityId(String id) {

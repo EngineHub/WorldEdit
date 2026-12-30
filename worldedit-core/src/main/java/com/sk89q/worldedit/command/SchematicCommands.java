@@ -32,6 +32,7 @@ import com.sk89q.worldedit.command.util.WorldEditAsyncCommandBuilder;
 import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.extension.platform.Capability;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
@@ -357,7 +358,7 @@ public class SchematicCommands {
                 BufferedInputStream bis = closer.register(new BufferedInputStream(fis));
                 ClipboardReader reader = closer.register(format.getReader(bis));
 
-                Clipboard clipboard = reader.read();
+                Clipboard clipboard = reader.read().clipboard();
                 LOGGER.info(actor.getName() + " loaded " + file.getCanonicalPath());
                 return new ClipboardHolder(clipboard);
             }
@@ -382,7 +383,7 @@ public class SchematicCommands {
                 OutputStream stream = closer.register(outputStream);
                 BufferedOutputStream bos = closer.register(new BufferedOutputStream(stream));
                 ClipboardWriter writer = closer.register(format.getWriter(bos));
-                writer.write(target);
+                writer.write(Schematic.fromClipboard(target));
             }
         }
     }

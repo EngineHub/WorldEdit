@@ -20,23 +20,34 @@
 package com.sk89q.worldedit.extent.clipboard.io;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 
 import java.io.Closeable;
 import java.io.IOException;
 
 /**
- * Writes {@code Clipboard}s.
+ * Writes {@code Schematic}s.
  *
- * @see Clipboard
+ * @see Schematic
  */
 public interface ClipboardWriter extends Closeable {
 
     /**
-     * Writes a clipboard.
+     * Writes a schematic.
+     *
+     * @param schematic the schematic
+     * @throws IOException thrown on I/O error
+     */
+    void write(Schematic schematic) throws IOException;
+
+    /**
+     * Writes a clipboard using default WorldEdit metadata.
      *
      * @param clipboard the clipboard
      * @throws IOException thrown on I/O error
      */
-    void write(Clipboard clipboard) throws IOException;
+    default void write(Clipboard clipboard) throws IOException {
+        write(Schematic.fromClipboard(clipboard));
+    }
 
 }
