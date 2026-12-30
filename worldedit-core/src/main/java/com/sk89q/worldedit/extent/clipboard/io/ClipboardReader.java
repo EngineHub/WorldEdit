@@ -19,26 +19,26 @@
 
 package com.sk89q.worldedit.extent.clipboard.io;
 
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.OptionalInt;
 
 /**
- * Reads {@code Clipboard}s.
+ * Reads {@code Schematic}s.
  *
- * @see Clipboard
+ * @see Schematic
  */
 public interface ClipboardReader extends Closeable {
 
     /**
-     * Read a {@code Clipboard}.
+     * Read a {@code Schematic}.
      *
-     * @return the read clipboard
+     * @return the read schematic
      * @throws IOException thrown on I/O error
      */
-    Clipboard read() throws IOException;
+    Schematic read() throws IOException;
 
     /**
      * Get the DataVersion from a file (if possible).

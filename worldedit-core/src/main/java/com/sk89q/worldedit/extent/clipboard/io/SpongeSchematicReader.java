@@ -23,7 +23,7 @@ import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.jnbt.IntTag;
 import com.sk89q.jnbt.NBTInputStream;
 import com.sk89q.jnbt.NamedTag;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 import com.sk89q.worldedit.extent.clipboard.io.sponge.ReaderUtil;
 import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV1Reader;
 import com.sk89q.worldedit.extent.clipboard.io.sponge.SpongeSchematicV2Reader;
@@ -33,6 +33,7 @@ import com.sk89q.worldedit.util.formatting.text.TranslatableComponent;
 
 import java.io.IOException;
 import java.util.OptionalInt;
+import javax.annotation.Nullable;
 
 /**
  * Legacy multi-version reader.
@@ -41,19 +42,23 @@ import java.util.OptionalInt;
 @Deprecated
 public class SpongeSchematicReader extends NBTSchematicReader {
     private final NBTInputStream inputStream;
+    @Nullable
+    private CompoundTag baseTag;
 
     public SpongeSchematicReader(NBTInputStream inputStream) {
         this.inputStream = inputStream;
     }
 
     private CompoundTag getBaseTag() throws IOException {
-        NamedTag rootTag = inputStream.readNamedTag();
-
-        return (CompoundTag) rootTag.getTag();
+        if (baseTag == null) {
+            NamedTag rootTag = inputStream.readNamedTag();
+            baseTag = (CompoundTag) rootTag.getTag();
+        }
+        return baseTag;
     }
 
     @Override
-    public Clipboard read() throws IOException {
+    public Schematic read() throws IOException {
         CompoundTag schematicTag = getBaseTag();
         int version = ReaderUtil.getSchematicVersion(schematicTag.toLinTag());
         return switch (version) {

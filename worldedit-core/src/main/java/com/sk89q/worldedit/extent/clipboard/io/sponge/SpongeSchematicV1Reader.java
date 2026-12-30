@@ -23,7 +23,7 @@ import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.extension.platform.Capability;
 import com.sk89q.worldedit.extension.platform.Platform;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import com.sk89q.worldedit.internal.Constants;
 import com.sk89q.worldedit.math.BlockVector3;
@@ -40,6 +40,7 @@ import org.enginehub.linbus.tree.LinTagType;
 import java.io.IOException;
 import java.util.Map;
 import java.util.OptionalInt;
+import javax.annotation.Nullable;
 
 /**
  * Reads schematic files using the Sponge Schematic Specification (Version 1).
@@ -47,13 +48,15 @@ import java.util.OptionalInt;
 public class SpongeSchematicV1Reader implements ClipboardReader {
 
     private final LinStream rootStream;
+    @Nullable
+    private LinCompoundTag baseTag;
 
     public SpongeSchematicV1Reader(LinStream rootStream) {
         this.rootStream = rootStream;
     }
 
     @Override
-    public Clipboard read() throws IOException {
+    public Schematic read() throws IOException {
         LinCompoundTag schematicTag = getBaseTag();
         ReaderUtil.checkSchematicVersion(1, schematicTag);
 
@@ -61,7 +64,7 @@ public class SpongeSchematicV1Reader implements ClipboardReader {
     }
 
     // For legacy SpongeSchematicReader, can be inlined in WorldEdit 8
-    public static BlockArrayClipboard doRead(LinCompoundTag schematicTag) throws IOException {
+    public static Schematic doRead(LinCompoundTag schematicTag) throws IOException {
         final Platform platform = WorldEdit.getInstance().getPlatformManager()
             .queryCapability(Capability.WORLD_EDITING);
 
@@ -70,7 +73,9 @@ public class SpongeSchematicV1Reader implements ClipboardReader {
         VersionedDataFixer fixer = new VersionedDataFixer(
             Constants.DATA_VERSION_MC_1_13_2, platform.getDataFixer()
         );
-        return readVersion1(schematicTag, fixer);
+        BlockArrayClipboard clipboard = readVersion1(schematicTag, fixer);
+        LinCompoundTag metadata = schematicTag.findTag("Metadata", LinTagType.compoundTag());
+        return metadata != null ? new Schematic(clipboard, metadata) : new Schematic(clipboard);
     }
 
     @Override
@@ -79,13 +84,16 @@ public class SpongeSchematicV1Reader implements ClipboardReader {
             // Validate schematic version to be sure
             ReaderUtil.checkSchematicVersion(1, getBaseTag());
             return OptionalInt.of(Constants.DATA_VERSION_MC_1_13_2);
-        } catch (IOException _) {
+        } catch (IOException | IllegalStateException _) {
             return OptionalInt.empty();
         }
     }
 
     private LinCompoundTag getBaseTag() throws IOException {
-        return LinRootEntry.readFrom(rootStream).value();
+        if (baseTag == null) {
+            baseTag = LinRootEntry.readFrom(rootStream).value();
+        }
+        return baseTag;
     }
 
     static BlockArrayClipboard readVersion1(LinCompoundTag schematicTag, VersionedDataFixer fixer) throws IOException {

@@ -21,8 +21,8 @@ package com.sk89q.worldedit.extent.clipboard.io.sponge;
 
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.extension.platform.Capability;
-import com.sk89q.worldedit.extension.platform.Platform;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.Region;
@@ -56,20 +56,21 @@ public class SpongeSchematicV2Writer implements ClipboardWriter {
     }
 
     @Override
-    public void write(Clipboard clipboard) throws IOException {
+    public void write(Schematic schematic) throws IOException {
         LinBinaryIO.write(
             outputStream,
-            new LinRootEntry("Schematic", write2(clipboard))
+            new LinRootEntry("Schematic", write2(schematic))
         );
     }
 
     /**
      * Writes a version 2 schematic file.
      *
-     * @param clipboard The clipboard
+     * @param schematicHolder The schematic
      * @return the schematic tag
      */
-    private LinCompoundTag write2(Clipboard clipboard) {
+    private LinCompoundTag write2(Schematic schematicHolder) {
+        Clipboard clipboard = schematicHolder.clipboard();
         Region region = clipboard.getRegion();
         BlockVector3 origin = clipboard.getOrigin();
         BlockVector3 min = region.getMinimumPoint();
@@ -95,34 +96,10 @@ public class SpongeSchematicV2Writer implements ClipboardWriter {
             WorldEdit.getInstance().getPlatformManager().queryCapability(Capability.WORLD_EDITING).getDataVersion()
         );
 
-        LinCompoundTag.Builder metadata = LinCompoundTag.builder();
+        LinCompoundTag.Builder metadata = schematicHolder.metadata().toBuilder();
         metadata.putInt("WEOffsetX", offset.x());
         metadata.putInt("WEOffsetY", offset.y());
         metadata.putInt("WEOffsetZ", offset.z());
-
-        LinCompoundTag.Builder worldEditSection = LinCompoundTag.builder();
-        worldEditSection.putString("Version", WorldEdit.getVersion());
-        worldEditSection.putString(
-            "EditingPlatform",
-            WorldEdit.getInstance().getPlatformManager().queryCapability(Capability.WORLD_EDITING).id()
-        );
-        worldEditSection.putIntArray("Offset", new int[] {
-            offset.x(), offset.y(), offset.z(),
-        });
-
-        LinCompoundTag.Builder platformsSection = LinCompoundTag.builder();
-        for (Platform platform : WorldEdit.getInstance().getPlatformManager().getPlatforms()) {
-            platformsSection.put(
-                platform.id(),
-                LinCompoundTag.builder()
-                    .putString("Name", platform.getPlatformName())
-                    .putString("Version", platform.getPlatformVersion())
-                    .build()
-            );
-        }
-        worldEditSection.put("Platforms", platformsSection.build());
-
-        metadata.put("WorldEdit", worldEditSection.build());
 
         schematic.put("Metadata", metadata.build());
 

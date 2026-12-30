@@ -23,7 +23,7 @@ import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.extension.platform.Capability;
 import com.sk89q.worldedit.extension.platform.Platform;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.extent.clipboard.Schematic;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import com.sk89q.worldedit.internal.util.LogManagerCompat;
 import com.sk89q.worldedit.internal.util.VarIntIterator;
@@ -41,6 +41,7 @@ import org.enginehub.linbus.tree.LinTagType;
 
 import java.io.IOException;
 import java.util.OptionalInt;
+import javax.annotation.Nullable;
 
 /**
  * Reads schematic files using the Sponge Schematic Specification (Version 2).
@@ -50,13 +51,15 @@ public class SpongeSchematicV2Reader implements ClipboardReader {
     private static final Logger LOGGER = LogManagerCompat.getLogger();
 
     private final LinStream rootStream;
+    @Nullable
+    private LinCompoundTag baseTag;
 
     public SpongeSchematicV2Reader(LinStream rootStream) {
         this.rootStream = rootStream;
     }
 
     @Override
-    public Clipboard read() throws IOException {
+    public Schematic read() throws IOException {
         LinCompoundTag schematicTag = getBaseTag();
         ReaderUtil.checkSchematicVersion(2, schematicTag);
 
@@ -64,7 +67,7 @@ public class SpongeSchematicV2Reader implements ClipboardReader {
     }
 
     // For legacy SpongeSchematicReader, can be inlined in WorldEdit 8
-    public static Clipboard doRead(LinCompoundTag schematicTag) throws IOException {
+    public static Schematic doRead(LinCompoundTag schematicTag) throws IOException {
         final Platform platform = WorldEdit.getInstance().getPlatformManager()
             .queryCapability(Capability.WORLD_EDITING);
         int liveDataVersion = platform.getDataVersion();
@@ -88,16 +91,19 @@ public class SpongeSchematicV2Reader implements ClipboardReader {
                 return OptionalInt.empty();
             }
             return OptionalInt.of(dataVersion);
-        } catch (IOException _) {
+        } catch (IOException | IllegalStateException _) {
             return OptionalInt.empty();
         }
     }
 
     private LinCompoundTag getBaseTag() throws IOException {
-        return LinRootEntry.readFrom(rootStream).value();
+        if (baseTag == null) {
+            baseTag = LinRootEntry.readFrom(rootStream).value();
+        }
+        return baseTag;
     }
 
-    private static Clipboard readVersion2(BlockArrayClipboard version1, LinCompoundTag schematicTag,
+    private static Schematic readVersion2(BlockArrayClipboard version1, LinCompoundTag schematicTag,
                                           VersionedDataFixer fixer) throws IOException {
         if (schematicTag.value().containsKey("BiomeData")) {
             readBiomes2(version1, schematicTag, fixer);
@@ -108,7 +114,8 @@ public class SpongeSchematicV2Reader implements ClipboardReader {
                 version1, entities.value(), fixer, false
             );
         }
-        return version1;
+        LinCompoundTag metadata = schematicTag.findTag("Metadata", LinTagType.compoundTag());
+        return metadata != null ? new Schematic(version1, metadata) : new Schematic(version1);
     }
 
     private static void readBiomes2(BlockArrayClipboard clipboard, LinCompoundTag schematic,
