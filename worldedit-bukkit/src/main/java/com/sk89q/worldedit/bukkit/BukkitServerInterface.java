@@ -43,6 +43,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.Server;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.enginehub.piston.CommandManager;
 
 import java.util.ArrayList;
@@ -128,6 +129,24 @@ public class BukkitServerInterface extends AbstractPlatform implements MultiUser
             return 1;
         } else {
             return Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, task, delay, period);
+        }
+    }
+
+    void runOnMainThread(Block block, Runnable task) {
+        // On Folia, run on the thread that owns the block instead of the main thread.
+        if (plugin.isFolia()) {
+            if (Bukkit.isOwnedByCurrentRegion(block)) {
+                task.run();
+            } else {
+                Bukkit.getRegionScheduler().execute(plugin, block.getLocation(), task);
+            }
+            return;
+        }
+
+        if (Bukkit.isPrimaryThread()) {
+            task.run();
+        } else {
+            Bukkit.getScheduler().runTask(plugin, task);
         }
     }
 
