@@ -28,7 +28,6 @@ import com.sk89q.worldedit.util.formatting.text.Component;
 import com.sk89q.worldedit.util.formatting.text.TextComponent;
 import com.sk89q.worldedit.util.formatting.text.adapter.bukkit.TextAdapter;
 import com.sk89q.worldedit.util.formatting.text.format.TextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.BlockCommandSender;
@@ -62,7 +61,10 @@ public class BukkitBlockCommandSender extends AbstractCommandBlockActor {
     @Deprecated
     public void printRaw(String msg) {
         for (String part : msg.split("\n", 0)) {
-            sender.sendMessage(part);
+            plugin.getInternalPlatform().runOnMainThread(
+                sender.getBlock(),
+                () -> sender.sendMessage(part)
+            );
         }
     }
 
@@ -92,7 +94,10 @@ public class BukkitBlockCommandSender extends AbstractCommandBlockActor {
 
     @Override
     public void print(Component component) {
-        TextAdapter.sendMessage(sender, WorldEditText.format(component, getLocale()));
+        plugin.getInternalPlatform().runOnMainThread(
+            sender.getBlock(),
+            () -> TextAdapter.sendMessage(sender, WorldEditText.format(component, getLocale()))
+        );
     }
 
     @Override
@@ -155,26 +160,7 @@ public class BukkitBlockCommandSender extends AbstractCommandBlockActor {
 
             @Override
             public boolean isActive() {
-                if (WorldEditPlugin.getInstance().isFolia()) {
-                    // On Folia, we need to perform the update on the thread that owns the block.
-                    if (Bukkit.isOwnedByCurrentRegion(sender.getBlock())) {
-                        // This thread owns the block, so we can immediately update.
-                        updateActive();
-                    } else {
-                        // We need to delegate to the right thread.
-                        Bukkit.getRegionScheduler().execute(plugin, sender.getBlock().getLocation(), this::updateActive);
-                    }
-
-                    return active;
-                }
-
-                if (Bukkit.isPrimaryThread()) {
-                    // we can update eagerly
-                    updateActive();
-                } else {
-                    // we should update it eventually
-                    Bukkit.getScheduler().runTask(plugin, this::updateActive);
-                }
+                plugin.getInternalPlatform().runOnMainThread(sender.getBlock(), this::updateActive);
                 return active;
             }
 
